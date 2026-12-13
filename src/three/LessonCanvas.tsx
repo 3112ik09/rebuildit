@@ -3,26 +3,17 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls, Sparkles } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { Spherical, Vector3 } from 'three'
-import { Fan } from './Fan'
-import { useStore } from '../store'
+import { Assembly } from './Assembly'
+import { useObject, useStore } from '../store'
 import { damp } from '../lib/spring'
 import { tiltTarget } from '../lib/motion'
-import { partById } from '../data/fan'
-import { DevProbe } from './DevProbe'
 
-/** where the camera sits and looks, per mode */
-const VIEWS = {
-  explore: { dist: 5.5, target: new Vector3(0, 0.35, 0), theta: 0.22, phi: 1.18 },
-  tear: { dist: 6.6, target: new Vector3(0, 0.28, 0), theta: 0.18, phi: 1.2 },
-  // straight on and slightly above: the tray must read as a row, not a diagonal
-  rebuild: { dist: 6.5, target: new Vector3(0, 0.05, 0), theta: 0, phi: 1.26 },
-  // look-at sits low so the running fan rides above the completion card
-  done: { dist: 6.4, target: new Vector3(0, -1.05, 0), theta: 0.25, phi: 1.36 },
-} as const
+import { DevProbe } from './DevProbe'
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null!)
   const { camera } = useThree()
+  const object = useObject()
   const mode = useStore((s) => s.mode)
   const completed = useStore((s) => s.completed)
   const dragging = useStore((s) => s.dragging)
@@ -35,23 +26,33 @@ function Rig() {
   // student is free to orbit again
   const recentreUntil = useRef(0)
   const sph = useMemo(() => new Spherical(), [])
-  const dist = useRef<number>(VIEWS.explore.dist)
-  const look = useRef(new Vector3().copy(VIEWS.explore.target))
+  const tmpTarget = useMemo(() => new Vector3(), [])
+  const tmpFocus = useMemo(() => new Vector3(), [])
+  const dist = useRef<number>(6)
+  const look = useRef(new Vector3())
 
   useEffect(() => {
     recentreUntil.current = performance.now() + 900
-  }, [mode, completed])
+  }, [mode, completed, object.id])
 
   useFrame((_, dt) => {
     const c = controls.current
     if (!c) return
 
-    const view = completed ? VIEWS.done : VIEWS[mode]
+    // every object brings its own framing for each mode
+    const v = completed ? object.layout.done : object.layout[mode]
+    const view = { ...v, target: tmpTarget.set(0, v.y, 0) }
 
     // nudge the look-at point toward the selected part, so taps feel like focus
-    const focus = selectedId ? partById(selectedId) : null
+    const focus = selectedId ? object.parts.find((p) => p.id === selectedId) : null
     const wantTarget = focus
-      ? new Vector3(focus.position[0], focus.position[1] - 0.55, focus.position[2]).lerp(view.target, 0.45)
+      ? tmpFocus
+          .set(
+            focus.position[0] + object.layout.offset[0],
+            focus.position[1] + object.layout.offset[1],
+            focus.position[2] + object.layout.offset[2],
+          )
+          .lerp(view.target, 0.45)
       : view.target
 
     look.current.x = damp(look.current.x, wantTarget.x, 3, dt)
@@ -106,7 +107,7 @@ function Rig() {
 }
 
 /** the surface the scattered parts rest on in Rebuild mode */
-function Workbench({ show }: { show: boolean }) {
+function Workbench({ show, y, z }: { show: boolean; y: number; z: number }) {
   const ref = useRef<any>(null!)
   useFrame((_, dt) => {
     if (!ref.current) return
@@ -115,7 +116,7 @@ function Workbench({ show }: { show: boolean }) {
     ref.current.visible = m.opacity > 0.005
   })
   return (
-    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.42, 0.75]} visible={false}>
+    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, y, z]} visible={false}>
       <circleGeometry args={[1.75, 48]} />
       <meshBasicMaterial color="#7cc4ff" transparent opacity={0} depthWrite={false} />
     </mesh>
@@ -123,6 +124,7 @@ function Workbench({ show }: { show: boolean }) {
 }
 
 export function LessonCanvas() {
+  const object = useObject()
   const mode = useStore((s) => s.mode)
   const deselect = () => {
     const s = useStore.getState()
@@ -160,8 +162,8 @@ export function LessonCanvas() {
         <Environment preset="city" environmentIntensity={0.45} />
       </Suspense>
 
-      <Fan />
-      <Workbench show={mode === 'rebuild'} />
+      <Assembly object={object} />
+      <Workbench show={mode === 'rebuild'} y={object.layout.trayY + object.layout.offset[1] - 0.42} z={object.layout.trayZ} />
 
       <ContactShadows
         position={[0, -1.8, 0]}

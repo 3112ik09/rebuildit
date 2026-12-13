@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CEILING_FAN, PART_ORDER, partById } from '../data/fan'
+import confetti from 'canvas-confetti'
 import { useStore } from '../store'
 import { t } from '../data/strings'
+import type { LaidOutObject } from '../data/registry'
+import type { Vec3 } from '../types'
 import { Part } from './Part'
 import { Ghost } from './Ghost'
 import { Airflow } from './Airflow'
+import { Beam } from './Beam'
 import { SnapBurst } from './SnapBurst'
-import { bonk, ding, snap as snapSound, whoosh } from '../lib/sound'
+import { Scenery } from './Scenery'
+import { bonk, ding, snap as snapSound, whoosh, bell as bellSound, motorHum } from '../lib/sound'
 import { hapticError, hapticSnap, hapticWin } from '../lib/haptics'
-import confetti from 'canvas-confetti'
-import type { Vec3 } from '../types'
 
-export function Fan() {
+/**
+ * Renders one object: its scenery, its parts, the slot for the next part,
+ * and whatever it does once it is finished. Owns the single rule that
+ * decides whether a part goes in.
+ */
+export function Assembly({ object }: { object: LaidOutObject }) {
   const mode = useStore((s) => s.mode)
   const placed = useStore((s) => s.placed)
   const lang = useStore((s) => s.lang)
@@ -20,21 +27,20 @@ export function Fan() {
   const [burst, setBurst] = useState<{ at: Vec3; n: number }>({ at: [0, 0, 0], n: 0 })
   const celebrated = useRef(false)
 
-  const nextId = PART_ORDER[placed.length] ?? null
-  const nextPart = nextId ? partById(nextId)! : null
+  const parts = object.parts
+  const nextPart = parts[placed.length] ?? null
 
-  /** the one rule that decides whether a part goes in */
   const accept = useCallback(
     (id: string) => {
       const s = useStore.getState()
       const ok = s.tryPlace(id)
       if (ok) {
-        const p = partById(id)!
+        const p = parts.find((x) => x.id === id)!
         snapSound()
         hapticSnap()
         setBurst((b) => ({ at: p.position, n: b.n + 1 }))
       } else {
-        const want = partById(PART_ORDER[s.placed.length])
+        const want = parts[s.placed.length]
         bonk()
         hapticError()
         s.reject(id)
@@ -45,7 +51,7 @@ export function Fan() {
       }
       return ok
     },
-    [lang],
+    [lang, parts],
   )
 
   const onDrop = useCallback(
@@ -73,7 +79,7 @@ export function Fan() {
     accept(s.pickedId)
   }, [accept, lang])
 
-  // the fan powers on: whoosh, chime, haptic, confetti. Once only.
+  // the object comes to life. Each one sounds like itself.
   useEffect(() => {
     if (!completed) {
       celebrated.current = false
@@ -81,9 +87,11 @@ export function Fan() {
     }
     if (celebrated.current) return
     celebrated.current = true
-    whoosh(2.4)
     ding()
     hapticWin()
+    if (object.effect === 'airflow') whoosh(2.4)
+    else if (object.effect === 'ring') bellSound()
+    else if (object.effect === 'sparks') motorHum(2.6)
     const id = window.setTimeout(() => {
       confetti({
         particleCount: 140,
@@ -94,24 +102,23 @@ export function Fan() {
       })
     }, 350)
     return () => window.clearTimeout(id)
-  }, [completed])
+  }, [completed, object.effect])
+
+  const beamFrom = parts.find((p) => p.glows)?.position ?? [0, 0, 0]
 
   return (
-    <group position={[0, -0.55, 0]}>
-      {/* the hanging hook, always there: it is what the canopy covers */}
-      <mesh position={[0, 1.84, 0]}>
-        <torusGeometry args={[0.09, 0.022, 8, 16]} />
-        <meshStandardMaterial color="#6b7280" metalness={0.8} roughness={0.3} />
-      </mesh>
+    <group position={object.layout.offset}>
+      <Scenery objectId={object.id} />
 
-      {CEILING_FAN.parts.map((p, i) => (
+      {parts.map((p, i) => (
         <Part key={p.id} part={p} index={i} onDrop={onDrop} />
       ))}
 
       {mode === 'rebuild' && nextPart && <Ghost part={nextPart} onTapGhost={onTapGhost} />}
 
       <SnapBurst at={burst.at} trigger={burst.n} />
-      <Airflow active={completed} />
+      {object.effect === 'airflow' && <Airflow active={completed} />}
+      {object.effect === 'beam' && <Beam active={completed} from={beamFrom} />}
     </group>
   )
 }

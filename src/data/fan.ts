@@ -8,13 +8,31 @@ import type { ObjectDef } from '../types'
 export const CEILING_FAN: ObjectDef = {
   id: 'ceiling_fan',
   name: { en: 'Ceiling Fan', hi: 'छत का पंखा' },
+  blurb: {
+    en: 'Turning electricity into a breeze',
+    hi: 'बिजली से हवा कैसे बनती है',
+  },
+  icon: '🪭',
   concepts: {
     en: ['Electromagnetism', 'Induction motor', 'Capacitor phase shift', "Newton's 3rd law"],
     hi: ['विद्युतचुंबकत्व', 'प्रेरण मोटर', 'कैपेसिटर फेज़ शिफ्ट', 'न्यूटन का तीसरा नियम'],
   },
+  finale: { en: 'Fan rebuilt!', hi: 'पंखा तैयार!' },
+  effect: 'airflow',
+  layout: {
+    offset: [0, -0.55, 0],
+    trayY: -0.72,
+    trayZ: 0.75,
+    trayHalfWidth: 0.95,
+    explore: { dist: 5.5, y: 0.35, theta: 0.22, phi: 1.18 },
+    tear: { dist: 6.6, y: 0.28, theta: 0.18, phi: 1.2 },
+    rebuild: { dist: 6.5, y: 0.05, theta: 0, phi: 1.26 },
+    done: { dist: 6.4, y: -1.05, theta: 0.25, phi: 1.36 },
+  },
   parts: [
     {
       id: 'canopy',
+      shape: 'fan_canopy',
       order: 1,
       name: { en: 'Canopy', hi: 'कैनोपी (ढक्कन)' },
       color: '#f4f4f6',
@@ -22,9 +40,6 @@ export const CEILING_FAN: ObjectDef = {
       metalness: 0.1,
       position: [0, 1.6, 0],
       explodeOffset: [0, 0.72, 0],
-      trayPosition: [-0.95, -0.72, 0.75],
-      trayScale: 0.5,
-      snapRadius: 0.4,
       what: {
         en: 'Covers the top where the fan meets the ceiling and hides the wiring.',
         hi: 'जहाँ पंखा छत से जुड़ता है, वहाँ ऊपर का हिस्सा ढकती है और तारों को छिपाती है।',
@@ -55,6 +70,7 @@ export const CEILING_FAN: ObjectDef = {
     },
     {
       id: 'downrod',
+      shape: 'fan_downrod',
       order: 2,
       name: { en: 'Downrod', hi: 'डाउनरोड (छड़)' },
       color: '#9aa4b2',
@@ -62,9 +78,6 @@ export const CEILING_FAN: ObjectDef = {
       metalness: 0.7,
       position: [0, 1.0, 0],
       explodeOffset: [-0.85, 0.3, 0.1],
-      trayPosition: [-0.57, -0.72, 0.75],
-      trayScale: 0.4,
-      snapRadius: 0.35,
       what: {
         en: 'A metal rod that hangs the motor a little below the ceiling.',
         hi: 'एक धातु की छड़ जो मोटर को छत से थोड़ा नीचे टाँगती है।',
@@ -95,6 +108,7 @@ export const CEILING_FAN: ObjectDef = {
     },
     {
       id: 'stator',
+      shape: 'fan_stator',
       order: 3,
       name: { en: 'Stator', hi: 'स्टेटर (ताँबे की कुंडली)' },
       color: '#c8743a',
@@ -102,9 +116,6 @@ export const CEILING_FAN: ObjectDef = {
       metalness: 0.55,
       position: [0, 0.35, 0],
       explodeOffset: [-0.95, -0.12, 0.15],
-      trayPosition: [-0.19, -0.72, 0.75],
-      trayScale: 0.45,
-      snapRadius: 0.45,
       what: {
         en: 'Fixed copper coils in the middle of the motor. They never move.',
         hi: 'मोटर के बीच में लगी ताँबे की स्थिर कुंडलियाँ। ये कभी नहीं घूमतीं।',
@@ -135,6 +146,7 @@ export const CEILING_FAN: ObjectDef = {
     },
     {
       id: 'rotor',
+      shape: 'fan_rotor',
       order: 4,
       name: { en: 'Rotor', hi: 'रोटर (घूमने वाला खोल)' },
       color: '#9aa4b2',
@@ -142,10 +154,7 @@ export const CEILING_FAN: ObjectDef = {
       metalness: 0.65,
       position: [0, 0.35, 0],
       explodeOffset: [0.95, -0.12, 0.1],
-      trayPosition: [0.19, -0.72, 0.75],
-      trayScale: 0.38,
-      snapRadius: 0.5,
-      spins: true,
+      spinAxis: 'y',
       what: {
         en: 'The outer shell that spins around the stator. The blades bolt onto it.',
         hi: 'स्टेटर के चारों ओर घूमने वाला बाहरी खोल। पंखुड़ियाँ इसी पर कसी जाती हैं।',
@@ -176,6 +185,7 @@ export const CEILING_FAN: ObjectDef = {
     },
     {
       id: 'capacitor',
+      shape: 'fan_capacitor',
       order: 5,
       name: { en: 'Capacitor', hi: 'कैपेसिटर (संधारित्र)' },
       color: '#ffb547',
@@ -183,9 +193,6 @@ export const CEILING_FAN: ObjectDef = {
       metalness: 0.1,
       position: [0.33, 0.64, 0],
       explodeOffset: [0.95, 0.45, 0.3],
-      trayPosition: [0.57, -0.72, 0.75],
-      trayScale: 0.9,
-      snapRadius: 0.3,
       what: {
         en: 'A small box wired to a second coil. It gives the motor the kick it needs to start.',
         hi: 'दूसरी कुंडली से जुड़ा एक छोटा डिब्बा। यह मोटर को चालू होने का धक्का देता है।',
@@ -216,6 +223,7 @@ export const CEILING_FAN: ObjectDef = {
     },
     {
       id: 'blades',
+      shape: 'fan_blades',
       order: 6,
       name: { en: 'Blades', hi: 'पंखुड़ियाँ' },
       color: '#7cc4ff',
@@ -223,10 +231,7 @@ export const CEILING_FAN: ObjectDef = {
       metalness: 0.15,
       position: [0, 0.2, 0],
       explodeOffset: [0, -0.78, 0],
-      trayPosition: [0.95, -0.72, 0.75],
-      trayScale: 0.18,
-      snapRadius: 0.55,
-      spins: true,
+      spinAxis: 'y',
       what: {
         en: 'Three tilted wings bolted to the rotor. The tilt is called the pitch.',
         hi: 'रोटर पर कसी तीन तिरछी पंखुड़ियाँ। इस तिरछेपन को पिच कहते हैं।',
@@ -257,7 +262,3 @@ export const CEILING_FAN: ObjectDef = {
     },
   ],
 }
-
-export const PART_ORDER = CEILING_FAN.parts.map((p) => p.id)
-export const TOTAL_PARTS = CEILING_FAN.parts.length
-export const partById = (id: string) => CEILING_FAN.parts.find((p) => p.id === id)

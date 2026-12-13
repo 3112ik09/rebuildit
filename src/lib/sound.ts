@@ -88,3 +88,40 @@ export function whoosh(dur = 2.2) {
   src.start(t0)
   src.stop(t0 + dur)
 }
+
+/** the electric bell: a fast train of struck-metal strikes */
+export function bell(strikes = 9) {
+  const c = ac()
+  if (!c) return
+  for (let i = 0; i < strikes; i++) {
+    const at = i * 0.085
+    // a struck dome rings at several inharmonic frequencies at once
+    tone(2100, 2060, 0.26, 'sine', 0.085, at)
+    tone(3180, 3120, 0.2, 'sine', 0.05, at)
+    tone(1470, 1450, 0.16, 'triangle', 0.035, at)
+  }
+}
+
+/** the DC motor spinning up: a low tone sliding upward, plus brush buzz */
+export function motorHum(dur = 2.4) {
+  const c = ac()
+  if (!c) return
+  const t0 = c.currentTime
+  const o = c.createOscillator()
+  const g = c.createGain()
+  o.type = "sawtooth"
+  o.frequency.setValueAtTime(42, t0)
+  o.frequency.exponentialRampToValueAtTime(190, t0 + dur * 0.7)
+  o.frequency.exponentialRampToValueAtTime(165, t0 + dur)
+  const lp = c.createBiquadFilter()
+  lp.type = "lowpass"
+  lp.frequency.setValueAtTime(400, t0)
+  lp.frequency.linearRampToValueAtTime(1400, t0 + dur)
+  g.gain.setValueAtTime(0, t0)
+  g.gain.linearRampToValueAtTime(0.12, t0 + 0.3)
+  g.gain.linearRampToValueAtTime(0.08, t0 + dur)
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.4)
+  o.connect(lp).connect(g).connect(c.destination)
+  o.start(t0)
+  o.stop(t0 + dur + 0.5)
+}

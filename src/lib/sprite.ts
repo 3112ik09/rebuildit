@@ -22,3 +22,28 @@ export function dotTexture(): CanvasTexture {
   cached = new CanvasTexture(c)
   return cached
 }
+
+let beamTex: CanvasTexture | null = null
+
+/**
+ * A vertical gradient for the torch beam: bright and warm at the lamp,
+ * fading to nothing further out. A flat-coloured cone reads as a plastic
+ * lampshade; the fade is what makes it read as light.
+ */
+export function beamTexture(): CanvasTexture {
+  if (beamTex) return beamTex
+  const c = document.createElement('canvas')
+  c.width = 4
+  c.height = 128
+  const g = c.getContext('2d')!
+  const grad = g.createLinearGradient(0, 0, 0, 128)
+  // v = 0 is the wide far end of the flipped cone, v = 1 is the lamp
+  grad.addColorStop(0, 'rgba(255,196,96,0)')
+  grad.addColorStop(0.45, 'rgba(255,214,130,0.35)')
+  grad.addColorStop(0.85, 'rgba(255,238,196,0.95)')
+  grad.addColorStop(1, 'rgba(255,248,226,1)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 4, 128)
+  beamTex = new CanvasTexture(c)
+  return beamTex
+}

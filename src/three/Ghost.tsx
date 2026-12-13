@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Group, Mesh, MeshBasicMaterial } from 'three'
 import type { PartDef } from '../types'
-import { PartGeometry, PART_EXTENT } from './PartGeometry'
+import { PartGeometry } from './PartGeometry'
+import { EXTENT } from '../data/extents'
 import { useStore } from '../store'
 import { click } from '../lib/sound'
 import { hapticTap } from '../lib/haptics'
@@ -60,7 +61,7 @@ export function Ghost({ part, onTapGhost }: { part: PartDef; onTapGhost: () => v
     if (group.current) group.current.scale.setScalar(1 + pulse * 0.015)
   })
 
-  const ext = PART_EXTENT[part.id] ?? [0.3, 0.3, 0.3]
+  const ext = EXTENT[part.shape]
 
   const tap = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()

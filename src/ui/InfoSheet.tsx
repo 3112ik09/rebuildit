@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useStore } from '../store'
-import { partById } from '../data/fan'
+import { useObject, useStore } from '../store'
+
 import { t } from '../data/strings'
 import { speak, speechSupported, stopSpeaking } from '../lib/speech'
 import { click } from '../lib/sound'
@@ -11,6 +11,7 @@ const TABS: Tab[] = ['what', 'why', 'physics']
 
 /** Explore / Tear Apart: the card that explains the tapped part. */
 export function InfoSheet() {
+  const object = useObject()
   const lang = useStore((s) => s.lang)
   const mode = useStore((s) => s.mode)
   const exploded = useStore((s) => s.exploded)
@@ -20,7 +21,7 @@ export function InfoSheet() {
   const [tab, setTab] = useState<Tab>('what')
   const [reading, setReading] = useState(false)
 
-  const part = selectedId ? partById(selectedId) : null
+  const part = object.parts.find((p) => p.id === selectedId) ?? null
   // in Tear Apart, the interesting question is what breaks without the part
   const showMissing = mode === 'tear' && exploded
 
@@ -116,7 +117,7 @@ export function InfoSheet() {
             </button>
           )}
           <span className="ml-auto text-[0.66rem] text-white/30">
-            {part.order}/6
+            {part.order}/{object.parts.length}
           </span>
         </div>
       </div>

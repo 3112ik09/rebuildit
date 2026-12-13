@@ -2,8 +2,10 @@
 
 A mobile-first web demo for hands-on science learning.
 
-A student takes a ceiling fan apart, then rebuilds it piece by piece. Each part that
-snaps home explains what it does and the physics behind it, then asks one question.
+A student takes an everyday object apart, then rebuilds it piece by piece. Each part
+that snaps home explains what it does and the physics behind it, then asks one
+question. Four objects are built: a **ceiling fan**, a **torch**, an **electric bell**
+and a **DC motor**.
 
 **Everything in this demo runs on the device, with no backend, no network calls and no
 accounts.** Open it once and it works offline.
@@ -38,12 +40,13 @@ opens full screen, which is what you want for the demo recording.
 
 | | Feature |
 |---|---|
+| ✅ | **Four objects**, 21 parts in all, each with its own finale |
 | ✅ | **Explore** — orbit, pinch, tap any part for What / Why / Physics |
 | ✅ | **Tear apart** — staggered spring explode, tap a part for "what happens without it" |
 | ✅ | **Rebuild** — drag a part in, or tap the part then tap the glowing slot |
 | ✅ | Correct-order enforcement, with a shake, a buzz and a hint when it's wrong |
 | ✅ | A quiz after every part, with scoring |
-| ✅ | Completion — the fan powers on, blades spin, airflow streams, confetti |
+| ✅ | Each object comes to life: the fan blows air, the torch shines a beam, the bell buzzes against its gong, the motor spins up |
 | ✅ | **Read aloud** in English and Hindi (`speechSynthesis`, en-IN / hi-IN) |
 | ✅ | **Full Hindi translation** of every string, not just labels |
 | ✅ | **Haptics** on snap, error and completion (`navigator.vibrate`, Android) |
@@ -60,7 +63,7 @@ working. The camera button opens a modal that says so plainly.
 - Camera recognition of a real object with an on-device vision model
 - The offline AI tutor (a local LLM on the phone) for free-form questions
 - Voice questions by speech-to-text
-- More objects: torch, electric bell, DC motor
+- More objects: mixer, geyser, induction cooktop
 
 ---
 
@@ -74,6 +77,12 @@ Tailwind CSS v4 · canvas-confetti · Web Audio API · Web Speech API.
 tiny, makes each part separately named and positioned (which is what drag-and-snap
 needs), and means a new object is a data change, not an asset pipeline.
 
+**Objects are data.** One file per object under `src/data/`, listing each part's
+shape, where it belongs, where it flies to when the object is torn apart, its
+English and Hindi content, and its quiz. The tray layout and the catch radius for
+each part are *derived* in [`src/data/registry.ts`](src/data/registry.ts), so adding
+an object never means hand-placing tray coordinates or tuning per-part scales.
+
 **No animation library.** Springs are a 40-line integrator in
 [`src/lib/spring.ts`](src/lib/spring.ts), stepped by hand inside `useFrame`.
 `@react-spring/three` has not caught up with React 19 + R3F v9, and writing it
@@ -85,18 +94,23 @@ control with zero dependencies.
 ```
 src/
   App.tsx              screen router; lazy-loads the 3D chunk
-  store.ts             Zustand: screen, mode, placed parts, score, language
+  store.ts             Zustand: screen, open object, mode, placed parts, score, language
   types.ts
   data/
-    fan.ts             all six parts: geometry, layout, EN + HI content, quizzes
+    fan.ts torch.ts bell.ts motor.ts   one file per object: parts, EN + HI, quizzes
+    objects.ts         the catalogue
+    registry.ts        derives tray layout and snap radius from the data
+    extents.ts         rough size of every shape, shared by layout and hit testing
     strings.ts         every UI string, EN + HI
   three/
-    LessonCanvas.tsx   canvas, lights, environment, per-mode camera rig
-    Fan.tsx            assembles the parts and owns the snap rules
-    Part.tsx           one part: tap, drag-on-plane, springs, spin
-    PartGeometry.tsx   the procedural shapes
+    LessonCanvas.tsx   canvas, lights, environment, per-object camera rig
+    Assembly.tsx       renders one object and owns the snap rules
+    Part.tsx           one part: tap, drag-on-plane, springs, spin, buzz, glow
+    PartGeometry.tsx   the procedural shapes, one case per shape id
+    Scenery.tsx        the fixed context: ceiling hook, torch casing, bell board, bench
     Ghost.tsx          the pulsing slot for the next part
     Airflow.tsx        the air the finished fan pushes
+    Beam.tsx           the torch beam
     SnapBurst.tsx      sparkle when a part lands
   ui/
     Splash · Home · Lesson · TopBar · ModeSwitch · HintChip
@@ -107,9 +121,17 @@ src/
 
 ### Adding another object
 
-Everything about the fan lives in `src/data/fan.ts`. A new object needs a new data
-file of the same shape, plus a `case` in `PartGeometry.tsx` for any shape that is not
-already a primitive. No new interaction code.
+1. Write `src/data/<thing>.ts` in the same shape as the others: parts with an order,
+   a position, an explode offset, EN + HI content and a quiz, plus the per-mode
+   camera framing in `layout`.
+2. Add each new shape id to `ShapeId` in `types.ts`, give it a rough size in
+   `data/extents.ts`, and draw it as a `case` in `PartGeometry.tsx`.
+3. Add it to the list in `data/objects.ts`.
+
+No new interaction code: tap, drag, snap, order checking, quizzes, scoring and the
+tray all come for free. Give the object an `effect` of `airflow`, `beam`, `ring` or
+`sparks`, and mark parts with `spinAxis`, `glows` or `vibrates` to say what they do
+once it is running.
 
 ---
 

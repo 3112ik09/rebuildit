@@ -1,12 +1,14 @@
 import { create } from 'zustand'
 import type { Lang } from './types'
-import { CEILING_FAN, PART_ORDER, TOTAL_PARTS } from './data/fan'
+import { DEFAULT_OBJECT_ID, objectById } from './data/objects'
 
 export type Screen = 'splash' | 'home' | 'lesson'
 export type Mode = 'explore' | 'tear' | 'rebuild'
 
 interface State {
   screen: Screen
+  /** which object is open, e.g. 'ceiling_fan' */
+  objectId: string
   mode: Mode
   lang: Lang
   tiltEnabled: boolean
@@ -32,6 +34,7 @@ interface State {
   completed: boolean
 
   setScreen: (s: Screen) => void
+  openObject: (id: string) => void
   setMode: (m: Mode) => void
   toggleLang: () => void
   setTilt: (v: boolean) => void
@@ -49,10 +52,9 @@ interface State {
   resetLesson: () => void
 }
 
-const nextIdOf = (placed: string[]) => PART_ORDER[placed.length] ?? null
-
 export const useStore = create<State>((set, get) => ({
   screen: 'splash',
+  objectId: DEFAULT_OBJECT_ID,
   mode: 'explore',
   lang: 'en',
   tiltEnabled: false,
@@ -91,9 +93,10 @@ export const useStore = create<State>((set, get) => ({
 
   /** returns true if `id` was the correct next part */
   tryPlace: (id) => {
-    const { placed } = get()
+    const { placed, objectId } = get()
+    const order = objectById(objectId).parts.map((p) => p.id)
     if (placed.includes(id)) return false
-    if (nextIdOf(placed) !== id) return false
+    if (order[placed.length] !== id) return false
     const now = [...placed, id]
     set({
       placed: now,
@@ -114,8 +117,25 @@ export const useStore = create<State>((set, get) => ({
     set((s) => ({
       quizFor: null,
       score: correct ? s.score + 1 : s.score,
-      completed: s.placed.length >= TOTAL_PARTS,
+      completed: s.placed.length >= objectById(s.objectId).parts.length,
     })),
+
+  openObject: (objectId) =>
+    set({
+      objectId,
+      screen: 'lesson',
+      mode: 'explore',
+      placed: [],
+      score: 0,
+      quizFor: null,
+      hint: null,
+      selectedId: null,
+      pickedId: null,
+      dragging: null,
+      exploded: false,
+      completed: false,
+      rejected: null,
+    }),
 
   resetLesson: () =>
     set({
@@ -133,9 +153,9 @@ export const useStore = create<State>((set, get) => ({
     }),
 }))
 
-/** the part the student must place next, or null when done */
+/** the object currently open */
+export const useObject = () => useStore((s) => objectById(s.objectId))
+
+/** the part the student must place next, or null when the build is done */
 export const useNextPart = () =>
-  useStore((s) => {
-    const id = PART_ORDER[s.placed.length]
-    return id ? CEILING_FAN.parts.find((p) => p.id === id)! : null
-  })
+  useStore((s) => objectById(s.objectId).parts[s.placed.length] ?? null)

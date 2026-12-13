@@ -1,10 +1,11 @@
-import { useStore } from '../store'
-import { CEILING_FAN, TOTAL_PARTS } from '../data/fan'
+import { useObject, useStore } from '../store'
+
 import { t } from '../data/strings'
 import { click } from '../lib/sound'
 import { stopSpeaking } from '../lib/speech'
 
 export function Completion() {
+  const object = useObject()
   const lang = useStore((s) => s.lang)
   const score = useStore((s) => s.score)
   const resetLesson = useStore((s) => s.resetLesson)
@@ -22,12 +23,12 @@ export function Completion() {
     <div className="pointer-events-auto mx-auto w-full max-w-md px-4 safe-bottom">
       <div className="anim-pop glass overflow-hidden rounded-3xl p-4 text-center">
         <div className="text-2xl">⚡</div>
-        <h2 className="mt-1 text-lg font-extrabold">{t('rebuilt', lang)}</h2>
+        <h2 className="mt-1 text-lg font-extrabold">{object.finale[lang]}</h2>
 
         <div className="mt-2 inline-flex items-baseline gap-1.5 rounded-2xl bg-white/10 px-4 py-1.5">
           <span className="text-[0.7rem] text-white/55">{t('youScored', lang)}</span>
           <span className="text-lg font-extrabold tabular-nums text-mint">
-            {score}/{TOTAL_PARTS}
+            {score}/{object.parts.length}
           </span>
         </div>
 
@@ -36,7 +37,7 @@ export function Completion() {
             {t('youLearned', lang)}
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {CEILING_FAN.concepts[lang].map((c) => (
+            {object.concepts[lang].map((c) => (
               <span
                 key={c}
                 className="rounded-full bg-sky/15 px-2 py-0.5 text-[0.66rem] font-semibold text-sky"

@@ -1,5 +1,5 @@
-import { useStore } from '../store'
-import { CEILING_FAN, TOTAL_PARTS } from '../data/fan'
+import { useObject, useStore } from '../store'
+
 import { t } from '../data/strings'
 import { click } from '../lib/sound'
 import { hapticTap } from '../lib/haptics'
@@ -31,6 +31,7 @@ export function LangToggle() {
 }
 
 export function TopBar() {
+  const object = useObject()
   const lang = useStore((s) => s.lang)
   const placed = useStore((s) => s.placed)
   const mode = useStore((s) => s.mode)
@@ -64,7 +65,7 @@ export function TopBar() {
         </button>
 
         <div className="min-w-0 flex-1 text-center">
-          <div className="truncate text-sm font-bold">{CEILING_FAN.name[lang]}</div>
+          <div className="truncate text-sm font-bold">{object.name[lang]}</div>
         </div>
 
         {orientationSupported() && (
@@ -79,7 +80,7 @@ export function TopBar() {
           </button>
         )}
         <LangToggle />
-        <ProgressRing value={placed.length} total={TOTAL_PARTS} active={mode === 'rebuild'} />
+        <ProgressRing value={placed.length} total={object.parts.length} active={mode === 'rebuild'} />
       </div>
     </div>
   )

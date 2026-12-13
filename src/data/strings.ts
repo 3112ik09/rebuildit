@@ -3,6 +3,7 @@ import type { Lang } from '../types'
 const S = {
   tagline: { en: 'Learn science by putting things back together', hi: 'चीज़ों को फिर से जोड़कर विज्ञान सीखें' },
   pickObject: { en: 'Pick something to take apart', hi: 'खोलने के लिए कुछ चुनें' },
+  openIt: { en: 'Open', hi: 'खोलें' },
   start: { en: 'Start', hi: 'शुरू करें' },
   comingSoon: { en: 'Coming soon', hi: 'जल्द आ रहा है' },
   scanObject: { en: 'Scan a real object', hi: 'असली चीज़ स्कैन करें' },
@@ -39,7 +40,6 @@ const S = {
   notQuite: { en: 'Not quite.', hi: 'ठीक नहीं।' },
   theAnswerIs: { en: 'The answer is', hi: 'सही जवाब है' },
 
-  rebuilt: { en: 'Fan rebuilt!', hi: 'पंखा तैयार!' },
   youScored: { en: 'You scored', hi: 'आपका स्कोर' },
   youLearned: { en: 'You learned', hi: 'आपने सीखा' },
   replay: { en: 'Try again', hi: 'फिर से' },
@@ -52,8 +52,18 @@ const S = {
   },
   roadmapTitle: { en: 'Being built next', hi: 'आगे बन रहा है' },
   roadmap: {
-    en: ['Camera scan with an on-device vision model', 'Offline AI tutor, a local LLM on the phone', 'Ask questions by voice in Hindi or English', 'More objects: torch, electric bell, motor'],
-    hi: ['फ़ोन पर ही विज़न मॉडल से कैमरा स्कैन', 'ऑफ़लाइन AI शिक्षक, फ़ोन पर स्थानीय LLM', 'हिंदी या अंग्रेज़ी में आवाज़ से सवाल', 'और चीज़ें: टॉर्च, बिजली की घंटी, मोटर'],
+    en: [
+      'Camera scan with an on-device vision model',
+      'Offline AI tutor, a local LLM on the phone',
+      'Ask questions by voice in Hindi or English',
+      'More objects: mixer, geyser, induction cooktop',
+    ],
+    hi: [
+      'फ़ोन पर ही विज़न मॉडल से कैमरा स्कैन',
+      'ऑफ़लाइन AI शिक्षक, फ़ोन पर स्थानीय LLM',
+      'हिंदी या अंग्रेज़ी में आवाज़ से सवाल',
+      'और चीज़ें: मिक्सर, गीज़र, इंडक्शन चूल्हा',
+    ],
   },
   gotIt: { en: 'Got it', hi: 'समझ गया' },
   liveNow: { en: 'Working now', hi: 'अभी चल रहा है' },

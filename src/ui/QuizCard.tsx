@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useStore } from '../store'
-import { partById } from '../data/fan'
+import { useObject, useStore } from '../store'
+
 import { t } from '../data/strings'
 import { click, ding, bonk } from '../lib/sound'
 import { hapticError, hapticTap } from '../lib/haptics'
@@ -8,6 +8,7 @@ import { speak, speechSupported, stopSpeaking } from '../lib/speech'
 
 /** Shown the moment a part snaps home: the explanation, then one question. */
 export function QuizCard() {
+  const object = useObject()
   const lang = useStore((s) => s.lang)
   const quizFor = useStore((s) => s.quizFor)
   const closeQuiz = useStore((s) => s.closeQuiz)
@@ -15,7 +16,7 @@ export function QuizCard() {
   const [chosen, setChosen] = useState<number | null>(null)
   const [reading, setReading] = useState(false)
 
-  const part = quizFor ? partById(quizFor) : null
+  const part = object.parts.find((p) => p.id === quizFor) ?? null
   if (!part) return null
 
   const { quiz } = part

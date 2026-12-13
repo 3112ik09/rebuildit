@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { AdditiveBlending, Group, Plane, Raycaster, Vector2, Vector3 } from 'three'
-import type { PartDef } from '../types'
 import { useStore } from '../store'
-import { PartGeometry, PART_EXTENT } from './PartGeometry'
+import { PartGeometry } from './PartGeometry'
+import { EXTENT } from '../data/extents'
+import { snapRadiusOf } from '../data/registry'
+import type { LaidOutPart } from '../data/registry'
 import { Spring1, Spring3 } from '../lib/spring'
 import { hapticTap } from '../lib/haptics'
 import { click } from '../lib/sound'
 
-/** how close a dropped part has to land to count as placed */
-export const SNAP_DIST = 0.6
 
 interface Props {
-  part: PartDef
+  part: LaidOutPart
   index: number
   /** fires when the student drops the part near its slot */
   onDrop: (id: string, near: boolean) => void
@@ -180,7 +180,7 @@ export function Part({ part, index, onDrop }: Props) {
         }
         // test where the finger let go, not where the part has sprung to: on a
         // fast flick the spring is still catching up and would miss the slot
-        const near = pos.target.distanceTo(new Vector3(...part.position)) < SNAP_DIST
+        const near = pos.target.distanceTo(new Vector3(...part.position)) < snapRadiusOf(part)
         // spring back to the tray; if the drop is accepted, `restTarget` flips
         // to the assembled position and the effect above overrides this
         pos.target.copy(restRef.current)
@@ -238,15 +238,25 @@ export function Part({ part, index, onDrop }: Props) {
     // lift the dragged part toward the camera a touch, so it reads as "held"
     if (lift.current > 0) g.position.addScaledVector(planeNormal, -0.18)
 
-    // fan powers on: rotor + blades spin up
-    const spinning = completed && (part.spins ?? false)
-    spinRate.current += ((spinning ? 8.5 : 0) - spinRate.current) * Math.min(1, dt * 0.9)
+    // the object comes to life: whatever this part does, it starts here
+    const axis = part.spinAxis
+    spinRate.current += ((completed && axis ? 8.5 : 0) - spinRate.current) * Math.min(1, dt * 0.9)
     spin.current += spinRate.current * dt
-    g.rotation.y = spin.current
+
+    const [rx, ry, rz] = part.rotation ?? [0, 0, 0]
+    g.rotation.set(rx, ry, rz)
+    if (axis) g.rotation[axis] += spin.current
+
+    // parts that buzz rather than spin, such as the bell armature and hammer
+    if (completed && part.vibrates) {
+      const buzz = Math.sin((performance.now() / 1000) * 2 * Math.PI * 14)
+      g.position.y += buzz * 0.022
+      g.position.z -= buzz * 0.012
+    }
 
     // exploded parts drift a little, so the scene never looks frozen
     if (mode === 'tear' && exploded) {
-      g.rotation.y += Math.sin(performance.now() / 1400 + index) * 0.0015
+      g.rotation.y += Math.sin(performance.now() / 1400 + index) * 0.08
       g.position.y += Math.sin(performance.now() / 900 + index * 1.7) * 0.012
     }
 
@@ -265,16 +275,37 @@ export function Part({ part, index, onDrop }: Props) {
     g.scale.setScalar(s)
   })
 
-  const ext = PART_EXTENT[part.id] ?? [0.3, 0.3, 0.3]
-  // a shrunken tray part still needs a finger-sized tap target
-  const hit = inTray ? 1.5 / Math.max(part.trayScale, 0.2) : 1.5
+  const ext = EXTENT[part.shape]
+
+  /**
+   * Tap target, in world units, as a half-extent.
+   * In the tray it is a fixed finger-sized box: sizing it from the part's own
+   * shape made neighbouring targets overlap, so a tap could pick up the part
+   * next door. Out of the tray it follows the shape, with a floor so small
+   * parts stay tappable.
+   */
+  const hitWorld: [number, number, number] = inTray
+    ? [0.17, 0.23, 0.17]
+    : [
+        Math.max(ext[0] * 0.78, 0.22),
+        Math.max(ext[1] * 1.05, 0.26),
+        Math.max(ext[2] * 0.78, 0.22),
+      ]
+  // the hitbox lives inside the part's group, which the tray has already scaled
+  const k = inTray ? part.trayScale : 1
+  const hitScale: [number, number, number] = [
+    (hitWorld[0] * 2) / k,
+    (hitWorld[1] * 2) / k,
+    (hitWorld[2] * 2) / k,
+  ]
+
   const highlight = isSelected || isPicked
   const dim = mode === 'tear' && exploded && selectedId !== null && !isSelected
 
   return (
     <group ref={group} name={part.id}>
       <group visible={!dim ? true : true} scale={dim ? 0.95 : 1}>
-        <PartGeometry part={part} />
+        <PartGeometry part={part} live={completed} />
         {highlight && (
           // a soft cyan halo marks the live part. `raycast` is disabled so the
           // halo can never swallow a tap meant for the part or a ghost behind it
@@ -296,11 +327,7 @@ export function Part({ part, index, onDrop }: Props) {
       <mesh
         visible={false}
         onPointerDown={onPointerDown}
-        scale={[
-          Math.max(ext[0] * hit, 0.45),
-          Math.max(ext[1] * hit * 1.4, 0.5),
-          Math.max(ext[2] * hit, 0.45),
-        ]}
+        scale={hitScale}
       >
         <boxGeometry args={[1, 1, 1]} />
       </mesh>
