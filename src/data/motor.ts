@@ -21,43 +21,60 @@ export const DC_MOTOR: ObjectDef = {
   finale: { en: 'Motor rebuilt!', hi: 'मोटर तैयार!' },
   effect: 'sparks',
   cycle: {
-    duration: 13,
     steps: [
       {
-        at: 0,
         part: 'battery',
+        viz: {
+          kind: 'current',
+          path: [[0, -0.85, 0], [-0.52, -0.72, 0], [-0.52, -0.3, 0]],
+        },
         text: {
           en: 'The battery sets up a steady current in one direction and sends it towards the brushes.',
           hi: 'बैटरी एक ही दिशा में स्थिर करंट बनाती है और उसे ब्रशों की ओर भेजती है।',
         },
       },
       {
-        at: 2.6,
         part: 'brushes',
+        viz: {
+          kind: 'current',
+          path: [[-0.52, -0.3, 0], [-0.52, -0.05, 0], [-0.3, 0, 0], [0, 0, 0.25]],
+        },
         text: {
           en: 'The carbon brushes press against the spinning commutator. They are the handover point: current gets into a turning coil without any wire having to twist.',
           hi: 'कार्बन ब्रश घूमते कम्यूटेटर से दबकर टिके रहते हैं। यही सौंपने की जगह है: घूमती कुंडली में करंट पहुँच जाता है और कोई तार मुड़ता नहीं।',
         },
       },
       {
-        at: 5.2,
         part: 'magnets',
+        viz: {
+          kind: 'force',
+          arrows: [
+            { at: [-0.2, 0.5, 0], dir: [0, -1, 0], color: '#ffb547' },
+            { at: [0.2, 0.5, 0], dir: [0, -1, 0], color: '#ffb547' },
+          ],
+        },
         text: {
           en: 'The coil is sitting in the field between north and south. A current-carrying wire in a magnetic field feels a sideways force, and Fleming\'s left hand rule gives its direction.',
           hi: 'कुंडली उत्तर और दक्षिण ध्रुव के बीच क्षेत्र में है। चुंबकीय क्षेत्र में करंट वाले तार पर बग़ल में बल लगता है, और फ्लेमिंग का बायाँ हाथ नियम उसकी दिशा बताता है।',
         },
       },
       {
-        at: 7.8,
         part: 'coil',
+        viz: {
+          kind: 'force',
+          arrows: [
+            { at: [0, 0.1, 0.42], dir: [0, 1, 0], color: '#5ee6b0' },
+            { at: [0, -0.1, -0.42], dir: [0, -1, 0], color: '#5ee6b0' },
+          ],
+        },
         text: {
           en: 'Current runs one way along the top of the coil and the other way along the bottom, so one side is pushed up while the other is pushed down. The coil turns.',
           hi: 'कुंडली के ऊपरी हिस्से में करंट एक दिशा में और नीचे उलटी दिशा में बहता है, तो एक तरफ़ ऊपर और दूसरी तरफ़ नीचे धकेली जाती है। कुंडली घूम जाती है।',
         },
       },
       {
-        at: 10.4,
         part: 'commutator',
+        viz: { kind: 'spin', at: [-0.2, 0, 0], axis: 'x', radius: 0.6 },
         text: {
           en: 'Half a turn later the push would reverse and stall the motor. The split ring swaps which half of the coil touches which brush at exactly that moment, so the turning carries on one way.',
           hi: 'आधा चक्कर बाद बल उलट जाता और मोटर रुक जाती। ठीक उसी पल विभाजित वलय बदल देता है कि कुंडली का कौन सा आधा हिस्सा किस ब्रश को छुएगा, इसलिए घूमना एक ही दिशा में चलता रहता है।',

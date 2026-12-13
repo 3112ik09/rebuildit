@@ -10,6 +10,7 @@ import { Airflow } from './Airflow'
 import { Beam } from './Beam'
 import { SnapBurst } from './SnapBurst'
 import { Scenery } from './Scenery'
+import { Viz } from './Viz'
 import { bonk, ding, snap as snapSound, whoosh, bell as bellSound, motorHum } from '../lib/sound'
 import { hapticError, hapticSnap, hapticWin } from '../lib/haptics'
 
@@ -24,6 +25,7 @@ export function Assembly({ object }: { object: LaidOutObject }) {
   const lang = useStore((s) => s.lang)
   const completed = useStore((s) => s.completed)
   const running = useStore((s) => s.running)
+  const runStep = useStore((s) => s.runStep)
   // the object is working, whether it was just rebuilt or is being played
   const live = completed || running
 
@@ -110,12 +112,13 @@ export function Assembly({ object }: { object: LaidOutObject }) {
   // playing the object in Explore sounds like the object, once, at the top of
   // the run. It is deliberately not looped: at quarter speed a looped sample
   // would drift out of step with what is on screen
+  const sfxOn = useStore((s) => s.sfxOn)
   useEffect(() => {
-    if (!running) return
+    if (!running || !sfxOn) return
     if (object.effect === 'airflow') whoosh(2.4)
     else if (object.effect === 'ring') bellSound(4)
     else if (object.effect === 'sparks') motorHum(2.6)
-  }, [running, object.effect])
+  }, [running, sfxOn, object.effect])
 
   const beamFrom = parts.find((p) => p.glows)?.position ?? [0, 0, 0]
 
@@ -128,6 +131,9 @@ export function Assembly({ object }: { object: LaidOutObject }) {
       ))}
 
       {mode === 'rebuild' && nextPart && <Ghost part={nextPart} onTapGhost={onTapGhost} />}
+
+      {/* the physics of the beat on screen, drawn over the object */}
+      {running && <Viz viz={object.cycle.steps[runStep]?.viz} />}
 
       <SnapBurst at={burst.at} trigger={burst.n} />
       {object.effect === 'airflow' && <Airflow active={live} />}

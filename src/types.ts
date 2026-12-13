@@ -84,18 +84,34 @@ export interface ObjectLayout {
   done: View
 }
 
+/**
+ * The diagram drawn over the object for one beat: the thing you cannot see by
+ * looking at the real object. Current in a wire, a magnetic field, the
+ * direction of a force, which way something turns.
+ */
+export type Viz =
+  /** dots travelling along a wire, showing where current flows */
+  | { kind: 'current'; path: Vec3[]; color?: string; broken?: boolean }
+  /** field loops spreading out from a coil or magnet */
+  | { kind: 'field'; at: Vec3; radius?: number; color?: string; spin?: boolean }
+  /** one or more force arrows */
+  | {
+      kind: 'force'
+      arrows: { at: Vec3; dir: Vec3; color?: string; scale?: number }[]
+    }
+  /** a curved arrow around an axis, showing which way a part turns */
+  | { kind: 'spin'; at: Vec3; axis: 'x' | 'y' | 'z'; radius?: number; color?: string }
+
 /** one beat of the object's working cycle, for Explore's "see it working" */
 export interface CycleStep {
-  /** when this beat starts, in seconds from the top of the cycle */
-  at: number
   /** the part this beat is about: it gets highlighted while the beat runs */
   part?: string
+  /** what to draw over the object while this beat is on screen */
+  viz?: Viz
   text: Record<Lang, string>
 }
 
 export interface Cycle {
-  /** length of one full loop, in seconds. Steps repeat after this */
-  duration: number
   steps: CycleStep[]
 }
 

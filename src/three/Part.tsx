@@ -10,7 +10,7 @@ import { Spring1, Spring3 } from '../lib/spring'
 import { hapticTap } from '../lib/haptics'
 import { click } from '../lib/sound'
 import { dotTexture } from '../lib/sprite'
-import { machine, seek } from '../lib/machine'
+import { machine } from '../lib/machine'
 import { objectById } from '../data/objects'
 
 
@@ -232,8 +232,7 @@ export function Part({ part, index, onDrop }: Props) {
       const steps = objectById(s.objectId).cycle.steps
       const i = steps.findIndex((st) => st.part === part.id)
       if (i >= 0) {
-        seek(steps[i].at)
-        s.setBeat(i, steps[i].part ?? null)
+        s.goBeat(i)
         return
       }
     }

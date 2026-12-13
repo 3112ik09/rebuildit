@@ -20,43 +20,60 @@ export const CEILING_FAN: ObjectDef = {
   finale: { en: 'Fan rebuilt!', hi: 'पंखा तैयार!' },
   effect: 'airflow',
   cycle: {
-    duration: 16,
     steps: [
       {
-        at: 0,
         part: 'capacitor',
+        viz: {
+          kind: 'current',
+          path: [[0, 1.55, 0], [0, 0.95, 0], [0.33, 0.9, 0], [0.33, 0.64, 0]],
+        },
         text: {
           en: 'Switch on. Mains current reaches the capacitor, which sends a second current to the starting winding, out of step with the first.',
           hi: 'स्विच ऑन। मेन्स करंट कैपेसिटर तक पहुँचता है, जो स्टार्टिंग वाइंडिंग को दूसरा करंट भेजता है, पहले से थोड़ा पीछे।',
         },
       },
       {
-        at: 3.2,
         part: 'stator',
+        viz: { kind: 'field', at: [0, 0.35, 0], radius: 0.62, spin: true },
         text: {
           en: 'Two out-of-step currents in the stator windings add up to a magnetic field that rotates around the stator, though nothing has moved yet.',
           hi: 'स्टेटर की वाइंडिंग में दो अलग-अलग समय के करंट मिलकर एक घूमता चुंबकीय क्षेत्र बनाते हैं, जबकि अभी कुछ भी हिला नहीं है।',
         },
       },
       {
-        at: 6.4,
         part: 'rotor',
+        viz: { kind: 'spin', at: [0, 0.35, 0], axis: 'y', radius: 0.78 },
         text: {
           en: 'The rotating field cuts through the rotor and induces currents in it. Those currents make their own field, and the rotor is dragged after the one that created it.',
           hi: 'घूमता क्षेत्र रोटर को काटता है और उसमें करंट पैदा करता है। वह करंट अपना क्षेत्र बनाता है, और रोटर उसी के पीछे खिंच जाता है।',
         },
       },
       {
-        at: 9.6,
         part: 'blades',
+        viz: {
+          kind: 'force',
+          arrows: [
+            { at: [0.95, 0.16, 0], dir: [0, -1, 0], scale: 0.8 },
+            { at: [-0.95, 0.16, 0], dir: [0, -1, 0], scale: 0.8 },
+          ],
+        },
         text: {
           en: 'The rotor carries the blades round with it. Each blade is set at an angle, so it slices in at the top and throws air downward.',
           hi: 'रोटर पंखुड़ियों को अपने साथ घुमाता है। हर पंखुड़ी तिरछी लगी है, इसलिए वह ऊपर से हवा काटकर नीचे फेंकती है।',
         },
       },
       {
-        at: 12.8,
         part: 'blades',
+        viz: {
+          kind: 'force',
+          arrows: [
+            // Action and reaction share one origin on the blade and point
+            // opposite ways. Offsetting them vertically made them read as two
+            // unrelated arrows rather than one pair.
+            { at: [0.95, 0.2, 0], dir: [0, -1, 0], color: '#5ee6b0', scale: 0.8 },
+            { at: [0.95, 0.2, 0], dir: [0, 1, 0], color: '#ffb547', scale: 0.8 },
+          ],
+        },
         text: {
           en: 'The blade pushes air down, so the air pushes the blade up by exactly as much. That is Newton\'s third law, and it is why the fan hangs heavier than it weighs.',
           hi: 'पंखुड़ी हवा को नीचे धकेलती है, तो हवा भी पंखुड़ी को उतना ही ऊपर धकेलती है। यही न्यूटन का तीसरा नियम है।',

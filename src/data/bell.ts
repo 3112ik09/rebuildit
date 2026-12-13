@@ -21,51 +21,58 @@ export const ELECTRIC_BELL: ObjectDef = {
   finale: { en: 'Bell rebuilt!', hi: 'घंटी तैयार!' },
   effect: 'ring',
   cycle: {
-    duration: 10,
     steps: [
       {
-        at: 0,
         part: 'contact',
+        viz: {
+          kind: 'current',
+          path: [[-0.55, 0.52, 0.2], [-0.16, 0.52, 0.2], [0, 0.25, 0.08], [0, -0.05, 0]],
+        },
         text: {
           en: 'The push button is down, and current runs in through the contact screw. Watch this screw: the whole trick of the bell happens here.',
           hi: 'बटन दबा है, और करंट संपर्क पेंच से होकर अंदर आता है। इस पेंच पर नज़र रखें: घंटी का पूरा खेल यहीं होता है।',
         },
       },
       {
-        at: 1.7,
         part: 'electromagnet',
+        viz: { kind: 'field', at: [0, -0.05, 0], radius: 0.5 },
         text: {
           en: 'Current through the coil turns the soft iron core into a magnet, and because the iron is soft it magnetises the instant the current arrives.',
           hi: 'कुंडली से गुज़रता करंट नरम लोहे के कोर को चुंबक बना देता है, और नरम लोहा होने से वह करंट आते ही चुंबक बन जाता है।',
         },
       },
       {
-        at: 3.4,
         part: 'armature',
+        viz: { kind: 'force', arrows: [{ at: [0, 0.62, 0.34], dir: [0, -0.5, -1] }] },
         text: {
           en: 'The magnet pulls the iron armature across towards it, bending the springy strip it is mounted on.',
           hi: 'चुंबक लोहे के आर्मेचर को अपनी ओर खींच लेता है, और जिस लचीली पत्ती पर वह लगा है वह मुड़ जाती है।',
         },
       },
       {
-        at: 5.1,
         part: 'hammer',
+        viz: { kind: 'force', arrows: [{ at: [0, 1.06, 0.3], dir: [0, 0.35, -1] }] },
         text: {
           en: 'The hammer rides on the end of the armature, so it swings across too and strikes the gong.',
           hi: 'हथौड़ा आर्मेचर के सिरे पर लगा है, इसलिए वह भी साथ घूमकर घंटे पर चोट करता है।',
         },
       },
       {
-        at: 6.8,
         part: 'contact',
+        viz: {
+          kind: 'current',
+          broken: true,
+          color: '#ff9f6b',
+          path: [[-0.55, 0.52, 0.2], [-0.16, 0.52, 0.2], [0, 0.25, 0.08], [0, -0.05, 0]],
+        },
         text: {
           en: 'But moving the armature has just dragged it off the contact screw. The circuit is broken by the very movement the current caused.',
           hi: 'लेकिन आर्मेचर के हिलने से वह संपर्क पेंच से हट गया। जिस हरकत को करंट ने पैदा किया, उसी ने सर्किट तोड़ दिया।',
         },
       },
       {
-        at: 8.5,
         part: 'electromagnet',
+        viz: { kind: 'force', arrows: [{ at: [0, 0.62, 0.34], dir: [0, 0.35, 1], color: '#5ee6b0' }] },
         text: {
           en: 'No current, so no magnet. The spring snaps the armature back onto the screw, which closes the circuit again, and the whole cycle repeats many times a second.',
           hi: 'करंट नहीं, तो चुंबक नहीं। स्प्रिंग आर्मेचर को पेंच पर वापस खींचती है, सर्किट फिर जुड़ जाता है, और यह पूरा चक्र सेकंड में कई बार दोहराता है।',

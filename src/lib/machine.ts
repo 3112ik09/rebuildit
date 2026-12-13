@@ -4,8 +4,8 @@
  *
  * It is separate from the frame clock on purpose. Slow motion has to stretch
  * the machine's movement without also slowing the camera, the springs or the
- * UI, and every moving part has to stay in step with every other one and with
- * the caption. One scaled clock that they all read gives us that for free.
+ * UI, and every moving part and every diagram drawn over the object has to
+ * stay in step. One scaled clock that they all read gives us that for free.
  */
 export const machine = {
   /** seconds of machine time elapsed, already scaled by `speed` */
@@ -30,16 +30,3 @@ export function stepMachine(dt: number, live: boolean, speed: number) {
   if (live) machine.t += dt * speed
 }
 
-/** jump the cycle to a given beat, so a tap can skip straight to it */
-export function seek(at: number) {
-  machine.t = at + 0.0001
-}
-
-/** which step of the cycle we are in, looping */
-export function stepIndexAt(t: number, duration: number, ats: number[]): number {
-  if (ats.length === 0) return 0
-  const phase = duration > 0 ? t % duration : t
-  let i = 0
-  for (let j = 0; j < ats.length; j++) if (phase >= ats[j]) i = j
-  return i
-}

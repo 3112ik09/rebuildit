@@ -16,9 +16,10 @@ const S = {
   seeItWorking: { en: 'See it working', hi: 'चलता हुआ देखें' },
   stopRun: { en: 'Stop', hi: 'रोकें' },
   howItWorks: { en: 'How it works', hi: 'यह कैसे काम करता है' },
-  tapToJump: { en: 'Tap any part to jump to its step', hi: 'किसी भाग पर टैप करें, उसका चरण देखें' },
-  speedLabel: { en: 'real time', hi: 'असली गति' },
-  slowMo: { en: 'slow motion', hi: 'धीमी गति' },
+
+  machineSound: { en: 'Machine sound', hi: 'मशीन की आवाज़' },
+  swipeHint: { en: 'Swipe the card, or use ‹ ›, to move through the steps', hi: 'कार्ड को स्वाइप करें, या ‹ › से चरण बदलें' },
+  back: { en: 'Back', hi: 'पीछे' },
 
   tapAPart: { en: 'Tap any part to learn what it does', hi: 'किसी भी भाग पर टैप करें और जानें वह क्या करता है' },
   tearApartHint: { en: 'Tap a part to see what happens without it', hi: 'किसी भाग पर टैप करें और देखें उसके बिना क्या होगा' },

@@ -28,6 +28,8 @@ interface State {
   running: boolean
   /** playback rate of the working cycle: 1, 0.5 or 0.25 */
   speed: Speed
+  /** the object's own sound. Kept apart from the narration voice */
+  sfxOn: boolean
   /** which beat of the working cycle is on screen */
   runStep: number
   /** the part that beat is about, highlighted while it runs */
@@ -57,7 +59,10 @@ interface State {
 
   setRunning: (v: boolean) => void
   cycleSpeed: () => void
-  setBeat: (step: number, activeId: string | null) => void
+  toggleSfx: () => void
+  /** go to a beat of the working cycle. Wraps round at both ends */
+  goBeat: (step: number) => void
+  stepBeat: (delta: 1 | -1) => void
 
   tryPlace: (id: string) => boolean
   reject: (id: string) => void
@@ -81,6 +86,7 @@ export const useStore = create<State>((set, get) => ({
 
   running: false,
   speed: 1,
+  sfxOn: true,
   runStep: 0,
   activeId: null,
 
@@ -116,14 +122,31 @@ export const useStore = create<State>((set, get) => ({
   setRunning: (running) => {
     // every run starts at the top of the cycle, so the narration reads in order
     if (running) resetMachine()
-    set({ running, runStep: 0, activeId: null, selectedId: null })
+    const first = objectById(get().objectId).cycle.steps[0]
+    set({
+      running,
+      runStep: 0,
+      activeId: running ? (first?.part ?? null) : null,
+      selectedId: null,
+    })
   },
 
   /** step through 1x -> 1/2x -> 1/4x and back round */
   cycleSpeed: () =>
     set((s) => ({ speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length] })),
 
-  setBeat: (runStep, activeId) => set({ runStep, activeId }),
+  goBeat: (i) =>
+    set((s) => {
+      const steps = objectById(s.objectId).cycle.steps
+      const n = steps.length
+      if (n === 0) return {}
+      const k = ((i % n) + n) % n
+      return { runStep: k, activeId: steps[k].part ?? null }
+    }),
+
+  stepBeat: (delta) => get().goBeat(get().runStep + delta),
+
+  toggleSfx: () => set((s) => ({ sfxOn: !s.sfxOn })),
 
   /** returns true if `id` was the correct next part */
   tryPlace: (id) => {

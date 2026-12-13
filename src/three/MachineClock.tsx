@@ -1,38 +1,23 @@
-import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useObject, useStore } from '../store'
-import { machine, stepIndexAt, stepMachine } from '../lib/machine'
+import { useStore } from '../store'
+import { stepMachine } from '../lib/machine'
 
 /**
- * Drives the machine clock and publishes which beat of the cycle is on screen.
+ * Drives the machine clock: the object keeps working while the student reads.
  *
- * Mounted first in the canvas so the clock is already advanced by the time the
- * parts read it in the same frame. It only writes to the store when the beat
- * actually changes, so playback costs no re-renders between beats.
+ * It deliberately does not decide which beat is on screen. The captions are
+ * stepped by hand, because a caption that moves on by itself either rushes a
+ * slow reader or makes a fast one wait, and it cut the read-aloud voice off
+ * mid-sentence.
  */
 export function MachineClock() {
-  const object = useObject()
   const running = useStore((s) => s.running)
   const completed = useStore((s) => s.completed)
   const speed = useStore((s) => s.speed)
 
-  const ats = useMemo(() => object.cycle.steps.map((s) => s.at), [object])
-  const last = useRef(-1)
-
   useFrame((_, dt) => {
     // the finale after a rebuild always plays at full speed
-    const live = running || completed
-    stepMachine(dt, live, completed ? 1 : speed)
-
-    if (!running) {
-      last.current = -1
-      return
-    }
-    const i = stepIndexAt(machine.t, object.cycle.duration, ats)
-    if (i !== last.current) {
-      last.current = i
-      useStore.getState().setBeat(i, object.cycle.steps[i]?.part ?? null)
-    }
+    stepMachine(dt, running || completed, completed ? 1 : speed)
   })
 
   return null
