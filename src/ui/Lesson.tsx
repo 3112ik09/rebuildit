@@ -86,7 +86,18 @@ export default function Lesson() {
               </div>
             )}
 
-            <div className="pointer-events-auto px-4 safe-bottom">
+            {/* The mode island slides off the bottom while the object is being
+                played: on a phone it and the notes card together leave almost
+                no room for the thing the notes are describing. Closing the
+                notes brings it straight back. */}
+            <div
+              className={`px-4 transition-all duration-300 ease-out ${
+                running
+                  ? 'pointer-events-none max-h-0 translate-y-full opacity-0'
+                  : 'pointer-events-auto max-h-24 translate-y-0 opacity-100 safe-bottom'
+              }`}
+              aria-hidden={running}
+            >
               <ModeSwitch />
             </div>
           </>

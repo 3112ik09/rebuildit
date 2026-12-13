@@ -30,11 +30,16 @@ export function layout(obj: ObjectDef): LaidOutObject {
   }
 }
 
-/** default catch radius: big parts are easier to land than small ones */
+/**
+ * Default catch radius, measured across the view, not through it: big parts
+ * are easier to land than small ones. The floor is deliberately generous —
+ * a fingertip covers far more of a phone screen than a small part does, so a
+ * radius tuned to the part's own size asks for an accuracy nobody has.
+ */
 export function snapRadiusOf(p: PartDef): number {
   if (p.snapRadius) return p.snapRadius
   const e = EXTENT[p.shape]
-  return Math.min(0.75, Math.max(0.42, Math.max(e[0], e[1]) * 0.9))
+  return Math.min(0.85, Math.max(0.6, Math.max(e[0], e[1]) * 0.9))
 }
 
 export const conceptList = (o: LaidOutObject, lang: Lang) => o.concepts[lang]

@@ -28,6 +28,10 @@ export function RunPanel() {
 
   // the narration voice, which is a different thing from the object's sound
   const [voice, setVoice] = useState(false)
+  // collapse the notes to a single strip to watch the object unobstructed.
+  // The strip keeps the step counter, the pips and the arrows, so the student
+  // can still walk through the cycle while looking at the thing itself.
+  const [minimised, setMinimised] = useState(false)
   const steps = object.cycle.steps
   const step = steps[runStep] ?? steps[0]
   const last = runStep === steps.length - 1
@@ -44,6 +48,7 @@ export function RunPanel() {
     if (!running) {
       stopSpeaking()
       setVoice(false)
+      setMinimised(false)
     }
   }, [running])
 
@@ -119,6 +124,19 @@ export function RunPanel() {
             {sfxOn ? '🔔' : '🔕'}
           </button>
 
+          {/* fold the notes away to watch the object, without stopping it */}
+          <button
+            onClick={() => {
+              click()
+              hapticTap()
+              setMinimised(!minimised)
+            }}
+            aria-label={minimised ? t('expand', lang) : t('minimise', lang)}
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[0.6rem] text-white/80 transition active:scale-95"
+          >
+            {minimised ? '▲' : '▼'}
+          </button>
+
           <button
             onClick={() => {
               click()
@@ -152,16 +170,20 @@ export function RunPanel() {
           ))}
         </div>
 
-        <p
-          key={runStep}
-          className="anim-fade min-h-[5rem] px-4 pt-1 text-[0.9rem] leading-relaxed text-white/85"
-        >
-          {step?.text[lang]}
-        </p>
+        {!minimised && (
+          <>
+            <p
+              key={runStep}
+              className="anim-fade min-h-[5rem] px-4 pt-1 text-[0.9rem] leading-relaxed text-white/85"
+            >
+              {step?.text[lang]}
+            </p>
 
-        <p className="px-4 pb-1 text-[0.66rem] text-white/30">{t('swipeHint', lang)}</p>
+            <p className="px-4 pb-1 text-[0.66rem] text-white/30">{t('swipeHint', lang)}</p>
+          </>
+        )}
 
-        <div className="flex items-center gap-2 p-4 pt-2.5">
+        <div className={`flex items-center gap-2 px-4 ${minimised ? 'pb-3 pt-1.5' : 'pb-4 pt-2.5'}`}>
           <button
             onClick={() => go(-1)}
             aria-label={t('back', lang)}
@@ -182,7 +204,12 @@ export function RunPanel() {
             {speed === 1 ? '1×' : speed === 0.5 ? '½×' : '¼×'}
           </button>
 
-          {speechSupported() && (
+          {/* folded away, the strip still says which step you are on */}
+          {minimised && (
+            <p className="min-w-0 flex-1 truncate text-[0.72rem] text-white/45">{step?.text[lang]}</p>
+          )}
+
+          {speechSupported() && !minimised && (
             <button
               onClick={() => {
                 click()

@@ -188,8 +188,14 @@ export function Part({ part, index, onDrop }: Props) {
           /* ignore */
         }
         // test where the finger let go, not where the part has sprung to: on a
-        // fast flick the spring is still catching up and would miss the slot
-        const near = pos.target.distanceTo(new Vector3(...part.position)) < snapRadiusOf(part)
+        // fast flick the spring is still catching up and would miss the slot.
+        // Measure only how far apart the part and its slot LOOK: the drag plane
+        // is pinned at the tray's depth, so the gap along the view axis cannot
+        // be closed by dragging and must not count against the drop.
+        camera.getWorldDirection(planeNormal)
+        const gap = new Vector3(...part.position).sub(pos.target)
+        gap.addScaledVector(planeNormal, -gap.dot(planeNormal))
+        const near = gap.length() < snapRadiusOf(part)
         // spring back to the tray; if the drop is accepted, `restTarget` flips
         // to the assembled position and the effect above overrides this
         pos.target.copy(restRef.current)

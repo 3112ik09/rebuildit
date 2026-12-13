@@ -19,6 +19,8 @@ const S = {
 
   machineSound: { en: 'Machine sound', hi: 'मशीन की आवाज़' },
   swipeHint: { en: 'Swipe the card, or use ‹ ›, to move through the steps', hi: 'कार्ड को स्वाइप करें, या ‹ › से चरण बदलें' },
+  minimise: { en: 'Minimise the notes', hi: 'नोट्स छोटा करें' },
+  expand: { en: 'Open the notes', hi: 'नोट्स खोलें' },
   back: { en: 'Back', hi: 'पीछे' },
 
   tapAPart: { en: 'Tap any part to learn what it does', hi: 'किसी भी भाग पर टैप करें और जानें वह क्या करता है' },
