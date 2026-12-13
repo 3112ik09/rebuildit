@@ -20,6 +20,51 @@ export const TORCH: ObjectDef = {
   },
   finale: { en: 'Torch rebuilt!', hi: 'टॉर्च तैयार!' },
   effect: 'beam',
+  cycle: {
+    duration: 15,
+    steps: [
+      {
+        at: 0,
+        part: 'switch',
+        text: {
+          en: 'You slide the switch. Until this moment there was a gap in the circuit, and a gap means no current anywhere in the loop.',
+          hi: 'आप स्विच सरकाते हैं। अब तक सर्किट में एक खाली जगह थी, और खाली जगह का मतलब पूरे लूप में कोई करंट नहीं।',
+        },
+      },
+      {
+        at: 3,
+        part: 'batteries',
+        text: {
+          en: 'Now the loop is closed. Two cells stacked in series add their voltages, so three volts push current around the whole circuit at once.',
+          hi: 'अब लूप पूरा हो गया। श्रेणी में लगे दो सेल अपने वोल्टेज जोड़ देते हैं, तो तीन वोल्ट पूरे सर्किट में एक साथ करंट दौड़ाते हैं।',
+        },
+      },
+      {
+        at: 6,
+        part: 'spring',
+        text: {
+          en: 'The spring is doing quiet work: it keeps the cells squeezed against the contacts, so the circuit stays closed even while the torch is shaken.',
+          hi: 'स्प्रिंग चुपचाप काम कर रही है: यह सेलों को संपर्कों से दबाकर रखती है, जिससे टॉर्च हिलने पर भी सर्किट जुड़ा रहता है।',
+        },
+      },
+      {
+        at: 9,
+        part: 'bulb',
+        text: {
+          en: 'The filament is thin, so its resistance is high. Current through resistance gives off heat at a rate of I squared R, and at 2000 degrees the filament glows white.',
+          hi: 'फिलामेंट पतला है, इसलिए उसका प्रतिरोध ज़्यादा है। प्रतिरोध से गुज़रता करंट I²R की दर से गर्मी देता है, और 2000 डिग्री पर फिलामेंट सफ़ेद चमकने लगता है।',
+        },
+      },
+      {
+        at: 12,
+        part: 'reflector',
+        text: {
+          en: 'The filament throws light every way at once. The curved mirror catches the half heading backwards and turns it into a beam pointing forward.',
+          hi: 'फिलामेंट हर दिशा में रोशनी फेंकता है। मुड़ा हुआ दर्पण पीछे जाती आधी रोशनी पकड़कर उसे आगे की ओर किरण बना देता है।',
+        },
+      },
+    ],
+  },
   layout: {
     offset: [0, -0.1, 0],
     trayY: -1.15,

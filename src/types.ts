@@ -84,6 +84,21 @@ export interface ObjectLayout {
   done: View
 }
 
+/** one beat of the object's working cycle, for Explore's "see it working" */
+export interface CycleStep {
+  /** when this beat starts, in seconds from the top of the cycle */
+  at: number
+  /** the part this beat is about: it gets highlighted while the beat runs */
+  part?: string
+  text: Record<Lang, string>
+}
+
+export interface Cycle {
+  /** length of one full loop, in seconds. Steps repeat after this */
+  duration: number
+  steps: CycleStep[]
+}
+
 export interface ObjectDef {
   id: string
   name: Record<Lang, string>
@@ -95,6 +110,8 @@ export interface ObjectDef {
   finale: Record<Lang, string>
   /** the extra flourish when the object comes to life */
   effect: 'airflow' | 'beam' | 'ring' | 'sparks'
+  /** narrated walk-through of the object actually working */
+  cycle: Cycle
   layout: ObjectLayout
   parts: PartDef[]
 }

@@ -19,6 +19,51 @@ export const CEILING_FAN: ObjectDef = {
   },
   finale: { en: 'Fan rebuilt!', hi: 'पंखा तैयार!' },
   effect: 'airflow',
+  cycle: {
+    duration: 16,
+    steps: [
+      {
+        at: 0,
+        part: 'capacitor',
+        text: {
+          en: 'Switch on. Mains current reaches the capacitor, which sends a second current to the starting winding, out of step with the first.',
+          hi: 'स्विच ऑन। मेन्स करंट कैपेसिटर तक पहुँचता है, जो स्टार्टिंग वाइंडिंग को दूसरा करंट भेजता है, पहले से थोड़ा पीछे।',
+        },
+      },
+      {
+        at: 3.2,
+        part: 'stator',
+        text: {
+          en: 'Two out-of-step currents in the stator windings add up to a magnetic field that rotates around the stator, though nothing has moved yet.',
+          hi: 'स्टेटर की वाइंडिंग में दो अलग-अलग समय के करंट मिलकर एक घूमता चुंबकीय क्षेत्र बनाते हैं, जबकि अभी कुछ भी हिला नहीं है।',
+        },
+      },
+      {
+        at: 6.4,
+        part: 'rotor',
+        text: {
+          en: 'The rotating field cuts through the rotor and induces currents in it. Those currents make their own field, and the rotor is dragged after the one that created it.',
+          hi: 'घूमता क्षेत्र रोटर को काटता है और उसमें करंट पैदा करता है। वह करंट अपना क्षेत्र बनाता है, और रोटर उसी के पीछे खिंच जाता है।',
+        },
+      },
+      {
+        at: 9.6,
+        part: 'blades',
+        text: {
+          en: 'The rotor carries the blades round with it. Each blade is set at an angle, so it slices in at the top and throws air downward.',
+          hi: 'रोटर पंखुड़ियों को अपने साथ घुमाता है। हर पंखुड़ी तिरछी लगी है, इसलिए वह ऊपर से हवा काटकर नीचे फेंकती है।',
+        },
+      },
+      {
+        at: 12.8,
+        part: 'blades',
+        text: {
+          en: 'The blade pushes air down, so the air pushes the blade up by exactly as much. That is Newton\'s third law, and it is why the fan hangs heavier than it weighs.',
+          hi: 'पंखुड़ी हवा को नीचे धकेलती है, तो हवा भी पंखुड़ी को उतना ही ऊपर धकेलती है। यही न्यूटन का तीसरा नियम है।',
+        },
+      },
+    ],
+  },
   layout: {
     offset: [0, -0.55, 0],
     trayY: -0.72,

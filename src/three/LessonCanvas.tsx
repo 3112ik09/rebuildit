@@ -9,6 +9,7 @@ import { damp } from '../lib/spring'
 import { tiltTarget } from '../lib/motion'
 
 import { DevProbe } from './DevProbe'
+import { MachineClock } from './MachineClock'
 
 function Rig() {
   const controls = useRef<OrbitControlsImpl>(null!)
@@ -18,6 +19,7 @@ function Rig() {
   const completed = useStore((s) => s.completed)
   const dragging = useStore((s) => s.dragging)
   const selectedId = useStore((s) => s.selectedId)
+  const running = useStore((s) => s.running)
   const tiltEnabled = useStore((s) => s.tiltEnabled)
   const quizFor = useStore((s) => s.quizFor)
 
@@ -33,14 +35,29 @@ function Rig() {
 
   useEffect(() => {
     recentreUntil.current = performance.now() + 900
-  }, [mode, completed, object.id])
+  }, [mode, completed, object.id, running])
 
   useFrame((_, dt) => {
     const c = controls.current
     if (!c) return
 
-    // every object brings its own framing for each mode
-    const v = completed ? object.layout.done : object.layout[mode]
+    // Every object brings its own framing for each mode. Playing the object
+    // sits halfway between Explore and the finished view: Explore alone puts
+    // the object behind the run panel, and the finished view was framed for a
+    // full-height card and pushes it too far up. Halfway clears the panel and
+    // still fills the screen, and it needs no new per-object numbers.
+    const base = object.layout[mode]
+    const run = object.layout.done
+    const v = completed
+      ? run
+      : running
+        ? {
+            dist: (base.dist + run.dist) / 2,
+            y: (base.y + run.y) / 2,
+            theta: base.theta,
+            phi: (base.phi + run.phi) / 2,
+          }
+        : base
     const view = { ...v, target: tmpTarget.set(0, v.y, 0) }
 
     // nudge the look-at point toward the selected part, so taps feel like focus
@@ -99,7 +116,9 @@ function Rig() {
       maxDistance={13}
       minPolarAngle={0.35}
       maxPolarAngle={2.3}
-      autoRotate={mode === 'explore' && !selectedId}
+      // hold still while the object is being played: the student is watching
+      // the parts move, not the object turn
+      autoRotate={mode === 'explore' && !selectedId && !running}
       autoRotateSpeed={0.6}
       makeDefault
     />
@@ -162,6 +181,7 @@ export function LessonCanvas() {
         <Environment preset="city" environmentIntensity={0.45} />
       </Suspense>
 
+      <MachineClock />
       <Assembly object={object} />
       <Workbench show={mode === 'rebuild'} y={object.layout.trayY + object.layout.offset[1] - 0.42} z={object.layout.trayZ} />
 

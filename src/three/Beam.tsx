@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, DoubleSide, type Mesh } from 'three'
 import { beamTexture } from '../lib/sprite'
+import { machine } from '../lib/machine'
 
 /**
  * The torch beam: a soft cone of light climbing out of the reflector,
@@ -14,7 +15,10 @@ export function Beam({ active, from }: { active: boolean; from: [number, number,
 
   useFrame((_, dt) => {
     k.current += ((active ? 1 : 0) - k.current) * Math.min(1, dt * 1.4)
-    const flicker = 0.92 + Math.sin(performance.now() / 150) * 0.04 + Math.sin(performance.now() / 61) * 0.04
+    // flicker off the machine clock, so in slow motion you can see the
+    // filament settle rather than a strobe unrelated to what is happening
+    const ms = machine.t * 1000
+    const flicker = 0.92 + Math.sin(ms / 150) * 0.04 + Math.sin(ms / 61) * 0.04
     if (cone.current) {
       const m = cone.current.material as any
       m.opacity = k.current * 0.5 * flicker

@@ -13,6 +13,13 @@ const S = {
   tearApart: { en: 'Tear apart', hi: 'खोलें' },
   rebuild: { en: 'Rebuild', hi: 'जोड़ें' },
 
+  seeItWorking: { en: 'See it working', hi: 'चलता हुआ देखें' },
+  stopRun: { en: 'Stop', hi: 'रोकें' },
+  howItWorks: { en: 'How it works', hi: 'यह कैसे काम करता है' },
+  tapToJump: { en: 'Tap any part to jump to its step', hi: 'किसी भाग पर टैप करें, उसका चरण देखें' },
+  speedLabel: { en: 'real time', hi: 'असली गति' },
+  slowMo: { en: 'slow motion', hi: 'धीमी गति' },
+
   tapAPart: { en: 'Tap any part to learn what it does', hi: 'किसी भी भाग पर टैप करें और जानें वह क्या करता है' },
   tearApartHint: { en: 'Tap a part to see what happens without it', hi: 'किसी भाग पर टैप करें और देखें उसके बिना क्या होगा' },
   shakeHint: { en: 'Tip: shake your phone to blow it apart', hi: 'टिप: फ़ोन हिलाएँ और पंखा बिखर जाएगा' },

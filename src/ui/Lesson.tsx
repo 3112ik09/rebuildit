@@ -5,6 +5,7 @@ import { TopBar } from './TopBar'
 import { ModeSwitch } from './ModeSwitch'
 import { HintChip } from './HintChip'
 import { InfoSheet } from './InfoSheet'
+import { RunPanel } from './RunPanel'
 import { QuizCard } from './QuizCard'
 import { Completion } from './Completion'
 import { click, whoosh } from '../lib/sound'
@@ -18,6 +19,7 @@ export default function Lesson() {
   const selectedId = useStore((s) => s.selectedId)
   const quizFor = useStore((s) => s.quizFor)
   const completed = useStore((s) => s.completed)
+  const running = useStore((s) => s.running)
   const tiltEnabled = useStore((s) => s.tiltEnabled)
   const setExploded = useStore((s) => s.setExploded)
   const setMode = useStore((s) => s.setMode)
@@ -30,8 +32,12 @@ export default function Lesson() {
     setExploded(true)
   })
 
-  const showSheet = (mode === 'explore' || mode === 'tear') && selectedId && !quizFor
+  // while the object is being played, the narration takes the bottom slot: the
+  // caption is saying what the moving part is doing, so a part card on top of
+  // it would be two explanations of the same thing at once
+  const showSheet = (mode === 'explore' || mode === 'tear') && selectedId && !quizFor && !running
   const showActions = mode === 'tear' && !selectedId && !quizFor
+  const showRun = mode === 'explore' && !quizFor && (running || !selectedId)
 
   return (
     <div className="fixed inset-0 overflow-hidden">
@@ -50,6 +56,7 @@ export default function Lesson() {
         ) : (
           <>
             {showSheet && <InfoSheet />}
+            {showRun && <RunPanel />}
 
             {showActions && (
               <div className="pointer-events-auto mx-auto flex w-full max-w-md gap-2 px-4">

@@ -10,9 +10,11 @@ export function HintChip() {
   const pickedId = useStore((s) => s.pickedId)
   const quizFor = useStore((s) => s.quizFor)
   const completed = useStore((s) => s.completed)
+  const running = useStore((s) => s.running)
   const next = useNextPart()
 
-  if (quizFor || completed) return null
+  // while the object is being played, the caption is the instruction
+  if (quizFor || completed || running) return null
 
   // a transient message (wrong part, "pick one first") always wins
   if (hint) {

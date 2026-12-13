@@ -9,6 +9,9 @@ import type { LaidOutPart } from '../data/registry'
 import { Spring1, Spring3 } from '../lib/spring'
 import { hapticTap } from '../lib/haptics'
 import { click } from '../lib/sound'
+import { dotTexture } from '../lib/sprite'
+import { machine, seek } from '../lib/machine'
+import { objectById } from '../data/objects'
 
 
 interface Props {
@@ -30,8 +33,14 @@ export function Part({ part, index, onDrop }: Props) {
   const rejected = useStore((s) => s.rejected)
   const completed = useStore((s) => s.completed)
   const quizFor = useStore((s) => s.quizFor)
+  const running = useStore((s) => s.running)
+  const activeId = useStore((s) => s.activeId)
 
   const isPlaced = placed.includes(part.id)
+  // the object is working: either being played in Explore, or just rebuilt
+  const live = running || completed
+  // the part the narration is talking about right now
+  const isNarrated = running && activeId === part.id
   const isSelected = selectedId === part.id
   const isPicked = pickedId === part.id
   // in Rebuild, an unplaced part lives in the tray and is interactive
@@ -217,6 +226,17 @@ export function Part({ part, index, onDrop }: Props) {
     hapticTap()
     const s = useStore.getState()
     if (s.quizFor) return
+    // while the object is being played, tapping a part is a request to see what
+    // that part does, so jump the cycle to its beat instead of opening a card
+    if (s.running) {
+      const steps = objectById(s.objectId).cycle.steps
+      const i = steps.findIndex((st) => st.part === part.id)
+      if (i >= 0) {
+        seek(steps[i].at)
+        s.setBeat(i, steps[i].part ?? null)
+        return
+      }
+    }
     if (s.mode === 'rebuild') {
       if (s.placed.includes(part.id)) return
       // tap to pick the part up, tap again to put it down
@@ -238,18 +258,23 @@ export function Part({ part, index, onDrop }: Props) {
     // lift the dragged part toward the camera a touch, so it reads as "held"
     if (lift.current > 0) g.position.addScaledVector(planeNormal, -0.18)
 
-    // the object comes to life: whatever this part does, it starts here
+    // the object comes to life: whatever this part does, it starts here.
+    // `mdt` is machine time, so slow motion stretches the movement without
+    // also slowing the camera or the springs
+    const mdt = dt * (live ? machine.speed : 1)
     const axis = part.spinAxis
-    spinRate.current += ((completed && axis ? 8.5 : 0) - spinRate.current) * Math.min(1, dt * 0.9)
-    spin.current += spinRate.current * dt
+    spinRate.current += ((live && axis ? 8.5 : 0) - spinRate.current) * Math.min(1, dt * 0.9)
+    spin.current += spinRate.current * mdt
 
     const [rx, ry, rz] = part.rotation ?? [0, 0, 0]
     g.rotation.set(rx, ry, rz)
     if (axis) g.rotation[axis] += spin.current
 
-    // parts that buzz rather than spin, such as the bell armature and hammer
-    if (completed && part.vibrates) {
-      const buzz = Math.sin((performance.now() / 1000) * 2 * Math.PI * 14)
+    // parts that buzz rather than spin, such as the bell armature and hammer.
+    // Read off the machine clock, so at quarter speed you can actually watch
+    // the hammer travel to the gong and back
+    if (live && part.vibrates) {
+      const buzz = Math.sin(machine.t * 2 * Math.PI * 14)
       g.position.y += buzz * 0.022
       g.position.z -= buzz * 0.012
     }
@@ -261,7 +286,7 @@ export function Part({ part, index, onDrop }: Props) {
     }
 
     // selected part bobs gently
-    if ((isSelected || isPicked) && !drag.current?.moved) {
+    if ((isSelected || isPicked) && !isNarrated && !drag.current?.moved) {
       g.position.y += Math.sin(performance.now() / 320) * 0.035
     }
 
@@ -271,11 +296,22 @@ export function Part({ part, index, onDrop }: Props) {
       g.position.x += Math.sin(performance.now() / 22) * 0.1 * shake.current
     }
 
-    const s = scale.current * (isPicked ? 1.15 : 1)
+    // the narrated part breathes, so the eye finds it even when the halo sits
+    // behind a part that fills it
+    const pulse = isNarrated ? 1 + Math.sin(performance.now() / 420) * 0.035 : 1
+    const s = scale.current * (isPicked ? 1.15 : 1) * pulse
     g.scale.setScalar(s)
   })
 
   const ext = EXTENT[part.shape]
+
+  /**
+   * Size of the glow behind the narrated part. Clamped rather than purely
+   * proportional: the bell armature is long and thin, so scaling the glow off
+   * the part smeared it across the whole bell, while the motor commutator is
+   * small enough that a proportional glow disappeared behind it.
+   */
+  const glowSize = Math.min(1.5, Math.max(0.85, Math.max(...ext) * 2.4))
 
   /**
    * Tap target, in world units, as a half-extent.
@@ -305,7 +341,7 @@ export function Part({ part, index, onDrop }: Props) {
   return (
     <group ref={group} name={part.id}>
       <group visible={!dim ? true : true} scale={dim ? 0.95 : 1}>
-        <PartGeometry part={part} live={completed} />
+        <PartGeometry part={part} live={live} />
         {highlight && (
           // a soft cyan halo marks the live part. `raycast` is disabled so the
           // halo can never swallow a tap meant for the part or a ghost behind it
@@ -322,6 +358,23 @@ export function Part({ part, index, onDrop }: Props) {
           </mesh>
         )}
       </group>
+
+      {/* The part the narration is talking about. A billboarded sprite with a
+          radial falloff, not a solid sphere: a flat-shaded shell behind the
+          part reads as a muddy disc rather than a glow. */}
+      {isNarrated && (
+        <sprite raycast={() => null} scale={[glowSize, glowSize, 1]}>
+          <spriteMaterial
+            map={dotTexture()}
+            color="#ffb547"
+            transparent
+            opacity={0.5}
+            depthWrite={false}
+            depthTest={false}
+            blending={AdditiveBlending}
+          />
+        </sprite>
+      )}
 
       {/* invisible oversized hitbox: phone-sized fingers need it */}
       <mesh

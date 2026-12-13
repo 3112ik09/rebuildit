@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { dotTexture } from '../lib/sprite'
+import { machine } from '../lib/machine'
 import { AdditiveBlending, Points, BufferAttribute } from 'three'
 
 const COUNT = 260
@@ -42,14 +43,16 @@ export function Airflow({ active }: { active: boolean }) {
     obj.visible = opacity.current > 0.01
     if (!obj.visible) return
 
+    // the air slows down with the blades, so slow motion stays believable
+    const mdt = dt * (machine.live ? machine.speed : 1)
     const attr = obj.geometry.getAttribute('position') as BufferAttribute
     const arr = attr.array as Float32Array
     for (let i = 0; i < COUNT; i++) {
       const i3 = i * 3
       const speed = seeds[i3 + 2]
-      let y = arr[i3 + 1] - speed * dt * 1.5
+      let y = arr[i3 + 1] - speed * mdt * 1.5
       // spiral: angle advances and the stream spreads as it falls
-      let a = seeds[i3 + 1] + dt * 2.2 * speed
+      let a = seeds[i3 + 1] + mdt * 2.2 * speed
       seeds[i3 + 1] = a
       const fall = (TOP - y) / (TOP - BOTTOM)
       const r = seeds[i3] * (1 + fall * 1.1)

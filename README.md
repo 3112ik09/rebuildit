@@ -42,6 +42,7 @@ opens full screen, which is what you want for the demo recording.
 |---|---|
 | ✅ | **Four objects**, 21 parts in all, each with its own finale |
 | ✅ | **Explore** — orbit, pinch, tap any part for What / Why / Physics |
+| ✅ | **See it working** — play the object as a working machine, in slow motion, with a caption per beat and the part under discussion lit up. Tap a part to jump to its step |
 | ✅ | **Tear apart** — staggered spring explode, tap a part for "what happens without it" |
 | ✅ | **Rebuild** — drag a part in, or tap the part then tap the glowing slot |
 | ✅ | Correct-order enforcement, with a shake, a buzz and a hint when it's wrong |

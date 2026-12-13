@@ -20,6 +20,59 @@ export const ELECTRIC_BELL: ObjectDef = {
   },
   finale: { en: 'Bell rebuilt!', hi: 'घंटी तैयार!' },
   effect: 'ring',
+  cycle: {
+    duration: 10,
+    steps: [
+      {
+        at: 0,
+        part: 'contact',
+        text: {
+          en: 'The push button is down, and current runs in through the contact screw. Watch this screw: the whole trick of the bell happens here.',
+          hi: 'बटन दबा है, और करंट संपर्क पेंच से होकर अंदर आता है। इस पेंच पर नज़र रखें: घंटी का पूरा खेल यहीं होता है।',
+        },
+      },
+      {
+        at: 1.7,
+        part: 'electromagnet',
+        text: {
+          en: 'Current through the coil turns the soft iron core into a magnet, and because the iron is soft it magnetises the instant the current arrives.',
+          hi: 'कुंडली से गुज़रता करंट नरम लोहे के कोर को चुंबक बना देता है, और नरम लोहा होने से वह करंट आते ही चुंबक बन जाता है।',
+        },
+      },
+      {
+        at: 3.4,
+        part: 'armature',
+        text: {
+          en: 'The magnet pulls the iron armature across towards it, bending the springy strip it is mounted on.',
+          hi: 'चुंबक लोहे के आर्मेचर को अपनी ओर खींच लेता है, और जिस लचीली पत्ती पर वह लगा है वह मुड़ जाती है।',
+        },
+      },
+      {
+        at: 5.1,
+        part: 'hammer',
+        text: {
+          en: 'The hammer rides on the end of the armature, so it swings across too and strikes the gong.',
+          hi: 'हथौड़ा आर्मेचर के सिरे पर लगा है, इसलिए वह भी साथ घूमकर घंटे पर चोट करता है।',
+        },
+      },
+      {
+        at: 6.8,
+        part: 'contact',
+        text: {
+          en: 'But moving the armature has just dragged it off the contact screw. The circuit is broken by the very movement the current caused.',
+          hi: 'लेकिन आर्मेचर के हिलने से वह संपर्क पेंच से हट गया। जिस हरकत को करंट ने पैदा किया, उसी ने सर्किट तोड़ दिया।',
+        },
+      },
+      {
+        at: 8.5,
+        part: 'electromagnet',
+        text: {
+          en: 'No current, so no magnet. The spring snaps the armature back onto the screw, which closes the circuit again, and the whole cycle repeats many times a second.',
+          hi: 'करंट नहीं, तो चुंबक नहीं। स्प्रिंग आर्मेचर को पेंच पर वापस खींचती है, सर्किट फिर जुड़ जाता है, और यह पूरा चक्र सेकंड में कई बार दोहराता है।',
+        },
+      },
+    ],
+  },
   layout: {
     offset: [0, -0.45, 0],
     trayY: -0.78,

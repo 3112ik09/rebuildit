@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Lang } from './types'
 import { DEFAULT_OBJECT_ID, objectById } from './data/objects'
+import { resetMachine, SPEEDS, type Speed } from './lib/machine'
 
 export type Screen = 'splash' | 'home' | 'lesson'
 export type Mode = 'explore' | 'tear' | 'rebuild'
@@ -22,6 +23,15 @@ interface State {
   dragging: string | null
   /** Tear: are the parts flown out? */
   exploded: boolean
+
+  /** Explore: is the object being played as a working machine? */
+  running: boolean
+  /** playback rate of the working cycle: 1, 0.5 or 0.25 */
+  speed: Speed
+  /** which beat of the working cycle is on screen */
+  runStep: number
+  /** the part that beat is about, highlighted while it runs */
+  activeId: string | null
 
   placed: string[]
   score: number
@@ -45,6 +55,10 @@ interface State {
   setDragging: (id: string | null) => void
   setExploded: (v: boolean) => void
 
+  setRunning: (v: boolean) => void
+  cycleSpeed: () => void
+  setBeat: (step: number, activeId: string | null) => void
+
   tryPlace: (id: string) => boolean
   reject: (id: string) => void
   setHint: (h: string | null) => void
@@ -65,6 +79,11 @@ export const useStore = create<State>((set, get) => ({
   dragging: null,
   exploded: false,
 
+  running: false,
+  speed: 1,
+  runStep: 0,
+  activeId: null,
+
   placed: [],
   score: 0,
   quizFor: null,
@@ -79,6 +98,9 @@ export const useStore = create<State>((set, get) => ({
       selectedId: null,
       pickedId: null,
       hint: null,
+      running: false,
+      runStep: 0,
+      activeId: null,
       // entering tear apart starts assembled so the explode reads as an action
       exploded: mode === 'tear' ? s.exploded : false,
     })),
@@ -90,6 +112,18 @@ export const useStore = create<State>((set, get) => ({
   pick: (pickedId) => set({ pickedId }),
   setDragging: (dragging) => set({ dragging }),
   setExploded: (exploded) => set({ exploded, selectedId: null }),
+
+  setRunning: (running) => {
+    // every run starts at the top of the cycle, so the narration reads in order
+    if (running) resetMachine()
+    set({ running, runStep: 0, activeId: null, selectedId: null })
+  },
+
+  /** step through 1x -> 1/2x -> 1/4x and back round */
+  cycleSpeed: () =>
+    set((s) => ({ speed: SPEEDS[(SPEEDS.indexOf(s.speed) + 1) % SPEEDS.length] })),
+
+  setBeat: (runStep, activeId) => set({ runStep, activeId }),
 
   /** returns true if `id` was the correct next part */
   tryPlace: (id) => {
@@ -135,6 +169,10 @@ export const useStore = create<State>((set, get) => ({
       exploded: false,
       completed: false,
       rejected: null,
+      running: false,
+      speed: 1,
+      runStep: 0,
+      activeId: null,
     }),
 
   resetLesson: () =>
@@ -150,6 +188,9 @@ export const useStore = create<State>((set, get) => ({
       exploded: false,
       completed: false,
       rejected: null,
+      running: false,
+      runStep: 0,
+      activeId: null,
     }),
 }))
 

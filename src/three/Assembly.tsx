@@ -23,6 +23,9 @@ export function Assembly({ object }: { object: LaidOutObject }) {
   const placed = useStore((s) => s.placed)
   const lang = useStore((s) => s.lang)
   const completed = useStore((s) => s.completed)
+  const running = useStore((s) => s.running)
+  // the object is working, whether it was just rebuilt or is being played
+  const live = completed || running
 
   const [burst, setBurst] = useState<{ at: Vec3; n: number }>({ at: [0, 0, 0], n: 0 })
   const celebrated = useRef(false)
@@ -104,6 +107,16 @@ export function Assembly({ object }: { object: LaidOutObject }) {
     return () => window.clearTimeout(id)
   }, [completed, object.effect])
 
+  // playing the object in Explore sounds like the object, once, at the top of
+  // the run. It is deliberately not looped: at quarter speed a looped sample
+  // would drift out of step with what is on screen
+  useEffect(() => {
+    if (!running) return
+    if (object.effect === 'airflow') whoosh(2.4)
+    else if (object.effect === 'ring') bellSound(4)
+    else if (object.effect === 'sparks') motorHum(2.6)
+  }, [running, object.effect])
+
   const beamFrom = parts.find((p) => p.glows)?.position ?? [0, 0, 0]
 
   return (
@@ -117,8 +130,8 @@ export function Assembly({ object }: { object: LaidOutObject }) {
       {mode === 'rebuild' && nextPart && <Ghost part={nextPart} onTapGhost={onTapGhost} />}
 
       <SnapBurst at={burst.at} trigger={burst.n} />
-      {object.effect === 'airflow' && <Airflow active={completed} />}
-      {object.effect === 'beam' && <Beam active={completed} from={beamFrom} />}
+      {object.effect === 'airflow' && <Airflow active={live} />}
+      {object.effect === 'beam' && <Beam active={live} from={beamFrom} />}
     </group>
   )
 }
