@@ -41,6 +41,8 @@ npm run preview  # serve the production build locally
 Designed for **390 × 844 portrait**. Test in Chrome DevTools device mode, or on a real
 Android phone (haptics and motion sensors only work on a real device).
 
+---
+
 ## Deploy
 
 The build is a static site. Both config files are already here:
@@ -53,61 +55,16 @@ opens full screen, which is what you want for the demo recording.
 
 ---
 
-## What works right now
-
-| | Feature |
-|---|---|
-| ✅ | **Four objects**, 21 parts in all, each with its own finale |
-| ✅ | **Explore** — orbit, pinch, tap any part for What / Why / Physics |
-| ✅ | **See it working** — play the object as a working machine, in slow motion, and step through how it works. Each step draws the physics over the object: current running along the wires, a field spreading out of a coil, force arrows, which way a part turns. Swipe or use the arrows; tap a part to jump to its step |
-| ✅ | **Tear apart** — staggered spring explode, tap a part for "what happens without it" |
-| ✅ | **Rebuild** — drag a part in, or tap the part then tap the glowing slot |
-| ✅ | Correct-order enforcement, with a shake, a buzz and a hint when it's wrong |
-| ✅ | A quiz after every part, with scoring |
-| ✅ | Each object comes to life: the fan blows air, the torch shines a beam, the bell buzzes against its gong, the motor spins up |
-| ✅ | **Read aloud** in English and Hindi (`speechSynthesis`, en-IN / hi-IN) |
-| ✅ | **Full Hindi translation** of every string, not just labels |
-| ✅ | **Haptics** on snap, error and completion (`navigator.vibrate`, Android) |
-| ✅ | **Tilt to look around** (gyroscope, with the iOS permission tap) |
-| ✅ | **Shake to tear apart** (accelerometer) |
-| ✅ | Synthesized sound — snap, bonk, chime, power-up whoosh (no audio files) |
-| ✅ | Works offline after first load |
-
-## What is honestly *not* in this build
-
-These are labelled "coming in prototype" in the app itself and are never shown as
-working. The camera button opens a modal that says so plainly.
+## What's next
 
 - Camera recognition of a real object with an on-device vision model
-- The offline AI tutor (a local LLM on the phone) for free-form questions
+- An offline AI tutor (a local LLM on the phone) for free-form questions
 - Voice questions by speech-to-text
 - More objects: mixer, geyser, induction cooktop
 
 ---
 
-## Tech
-
-Vite · React 19 · TypeScript · Three.js via React Three Fiber · drei · Zustand ·
-Tailwind CSS v4 · canvas-confetti · Web Audio API · Web Speech API.
-
-**No 3D model files.** Every part is built from Three.js primitives in
-[`src/three/PartGeometry.tsx`](src/three/PartGeometry.tsx). That keeps the download
-tiny, makes each part separately named and positioned (which is what drag-and-snap
-needs), and means a new object is a data change, not an asset pipeline.
-
-**Objects are data.** One file per object under `src/data/`, listing each part's
-shape, where it belongs, where it flies to when the object is torn apart, its
-English and Hindi content, and its quiz. The tray layout and the catch radius for
-each part are *derived* in [`src/data/registry.ts`](src/data/registry.ts), so adding
-an object never means hand-placing tray coordinates or tuning per-part scales.
-
-**No animation library.** Springs are a 40-line integrator in
-[`src/lib/spring.ts`](src/lib/spring.ts), stepped by hand inside `useFrame`.
-`@react-spring/three` has not caught up with React 19 + R3F v9, and writing it
-directly gives frame-rate-independent stepping, per-part stagger and overshoot
-control with zero dependencies.
-
-### Layout
+## Layout
 
 ```
 src/
@@ -136,32 +93,3 @@ src/
   lib/
     spring.ts · sound.ts · haptics.ts · speech.ts · motion.ts · sprite.ts
 ```
-
-### Adding another object
-
-1. Write `src/data/<thing>.ts` in the same shape as the others: parts with an order,
-   a position, an explode offset, EN + HI content and a quiz, plus the per-mode
-   camera framing in `layout`.
-2. Add each new shape id to `ShapeId` in `types.ts`, give it a rough size in
-   `data/extents.ts`, and draw it as a `case` in `PartGeometry.tsx`.
-3. Add it to the list in `data/objects.ts`.
-
-No new interaction code: tap, drag, snap, order checking, quizzes, scoring and the
-tray all come for free. Give the object an `effect` of `airflow`, `beam`, `ring` or
-`sparks`, and mark parts with `spinAxis`, `glows` or `vibrates` to say what they do
-once it is running.
-
----
-
-## Recording the demo video
-
-1. Open the deployed link on the phone, Add to Home screen, launch it from there.
-2. Do Not Disturb on, brightness up, use the built-in screen recorder.
-3. Home → Ceiling Fan → **Explore** (tap the stator, hit Read aloud) → **Tear apart**
-   (tap the capacitor, read "without it") → **Rebuild** all six → the fan powers on.
-4. Aim for 40–60 s, then trim.
-
-## Honesty rule
-
-No planned feature is ever shown as working, in the app or in the video. Anything not
-built yet is behind a clearly marked "coming in prototype" label.
