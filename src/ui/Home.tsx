@@ -60,6 +60,8 @@ export function Home() {
         </div>
 
         <div className="mt-auto pb-4 pt-4 text-center text-[0.68rem] leading-relaxed text-white/25">
+          iQOO Builders Cup · Smart Education
+          <br />
           Everything in this demo runs on the phone, with no internet needed.
         </div>
       </div>
