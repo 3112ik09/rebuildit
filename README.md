@@ -10,6 +10,23 @@ and a **DC motor**.
 **Everything in this demo runs on the device, with no backend, no network calls and no
 accounts.** Open it once and it works offline.
 
+Built for students in Class 8–12, especially in Hindi-medium and government schools,
+where science is taught from diagrams of machines no student has ever opened. Every
+screen is in English and Hindi, including the read-aloud voice.
+
+---
+
+## Try it
+
+| | |
+|---|---|
+| **Live demo** | **https://rebuildit-demo.vercel.app** |
+| **Walk-through video** | https://www.loom.com/share/d4efdfa14d6d475084f2cd40e1aea122 |
+
+Open the live demo **on an Android phone in Chrome**. It is built for a portrait phone
+screen, and the tilt, shake and haptics only do anything on a real device — on a laptop
+you will see a weaker version of the app than it actually is.
+
 ---
 
 ## Run it
