@@ -45,13 +45,11 @@ Android phone (haptics and motion sensors only work on a real device).
 
 ## Deploy
 
-The build is a static site. Both config files are already here:
-
-- **Vercel** — `npx vercel --prod` (or import the repo; it reads `vercel.json`)
-- **Netlify** — `npx netlify deploy --prod` (it reads `netlify.toml`)
+The build is a static site, deployed on Vercel from this repository — every push to
+`main` goes live automatically. The config is in `vercel.json`.
 
 On the phone, open the deployed link in Chrome → ⋮ → **Add to Home screen**. It then
-opens full screen, which is what you want for the demo recording.
+opens full screen.
 
 ---
 
@@ -93,3 +91,13 @@ src/
   lib/
     spring.ts · sound.ts · haptics.ts · speech.ts · motion.ts · sprite.ts
 ```
+
+---
+
+## Copyright
+
+© 2026 Ishant Kukreti. All rights reserved.
+
+This repository is published for evaluation and demonstration purposes. No licence is
+granted to copy, modify, redistribute or use this code or its designs, in whole or in
+part, without the author's written permission.
